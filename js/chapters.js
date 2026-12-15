@@ -1,12 +1,12 @@
 /* Раскадровка секций. У всех анимаций общая пауза с обложкой. */
 'use strict';
-window.initChapters = function ({$, $$, still}) {
+window.initChapters = function ({$, $$}) {
 
   const enrolled = $$('.about,.shelf-head,.bubbles,.menu,.ways-layout,.visit,footer');
   const about = $('.about');
   const animate = (el,frames,options) => {
     el.getAnimations().filter(a=>!a.animationName).forEach(a=>a.cancel());
-    if(!still()) el.animate(frames,{duration:650,easing:'cubic-bezier(.2,.82,.22,1)',...options});
+    el.animate(frames,{duration:650,easing:'cubic-bezier(.2,.82,.22,1)',...options});
   };
 
   const onscreen=new IntersectionObserver(entries=>{
@@ -19,7 +19,6 @@ window.initChapters = function ({$, $$, still}) {
   // Точка крепления неподвижна, подвижный подвес остаётся внутри кнопки.
   const light=$('.pendant'), swing=$('.swing');
   function nudge(dir) {
-    if(still())return;
     const angles=[0,13,-9.6,6.6,-4.5,2.7,-1.5,.65,0];
     animate(swing,angles.map(a=>({transform:'rotate('+(dir*a)+'deg)',easing:'ease-in-out'})),{duration:4550,easing:'linear'});
   }
@@ -43,7 +42,7 @@ window.initChapters = function ({$, $$, still}) {
       el.classList.toggle('selected',current===el);
       el.getAnimations({subtree:true}).filter(a=>!a.animationName).forEach(a=>a.cancel());
     }
-    if(!effect||old===current||still())return;
+    if(!effect||old===current)return;
     animate(old,[{visibility:'visible',opacity:1,transform:'rotate(0) scale(1)'},{visibility:'visible',opacity:0,transform:'rotate('+(-dir*28)+'deg) scale(.67)'}],{duration:310});
     $$('.piece',current).forEach((piece,i)=>{
       const spin=i===0?102:i===1?32:52;
@@ -57,7 +56,7 @@ window.initChapters = function ({$, $$, still}) {
   function shuffle(i){
     const old=$('.ways-photo picture.current');
     prints.forEach((el,k)=>el.classList.toggle('current',k===i));
-    if(old===prints[i]||still())return;
+    if(old===prints[i])return;
     animate(stack,[{transform:'translate3d(-9%,5%,-80px) rotateZ(-14deg) rotateY(-14deg)',opacity:.43},{transform:'translate3d(0,0,0) rotateZ(0) rotateY(0)',opacity:1}],{duration:690});
     animate($('.paper-mid'),[{transform:'rotate(-3deg)'},{transform:'rotate(12deg)'},{transform:'rotate(0deg)'}],{duration:850});
     animate($('.ways-photo .stamp'),[{scale:'.62'},{scale:'1.1',offset:.65},{scale:'1'}],{duration:550});
@@ -103,12 +102,6 @@ window.initChapters = function ({$, $$, still}) {
       menu.removeEventListener('pointerleave',reset);
     };
   }
-  function sync(){
-    if(still()){
-      for(const section of enrolled)
-        section.getAnimations({subtree:true}).filter(a=>!a.animationName).forEach(a=>a.cancel());
-    }
-  }
-  return {drink,shuffle,reveal,sync};
+  return {drink,shuffle,reveal};
 };
 

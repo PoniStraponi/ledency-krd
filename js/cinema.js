@@ -64,6 +64,23 @@
       function schedule(){
         if(!frame&&visible&&pinned)frame=requestAnimationFrame(paint);
       }
+      // В невысоком окне каждый кадр входит в экран самостоятельно.
+      let invitationIn;
+      const stacked=new IntersectionObserver(entries=>{
+        if(pinned)return;
+        for(const {target,isIntersecting} of entries){
+          if(target===intro){
+            if(isIntersecting)show.restart();
+            else show.pause();
+          } else if(isIntersecting){
+            invitationIn?.cancel();
+            invitationIn=invite.animate([
+              {opacity:0,transform:'translateY(24px)'},
+              {opacity:1,transform:'translateY(0)'}
+            ],{duration:540,easing:'cubic-bezier(.16,1,.3,1)'});
+          }
+        }
+      },{rootMargin:'-65px 0px 0px'});
       function fit(){
         const h=Math.max(intro.offsetHeight,invite.offsetHeight);
         stage.style.setProperty('--cinema-height',h+'px');
@@ -77,7 +94,11 @@
             show.progress(1).pause();
             change.progress(1).pause();
             gsap.set(intro,{opacity:1,xPercent:0});
+            stacked.observe(intro);
+            stacked.observe(invite);
           } else {
+            stacked.disconnect();
+            invitationIn?.cancel();
             change.progress(0).pause();
             changed=false;
           }
@@ -92,7 +113,7 @@
           return;
         }
         if(!pinned){
-          show.progress(1).pause();
+          show.resume();
           return;
         }
         if(phase!==-1){
@@ -117,6 +138,8 @@
       return ()=>{
         cancelAnimationFrame(frame);
         watch.disconnect();
+        stacked.disconnect();
+        invitationIn?.cancel();
         resize.disconnect();
         window.removeEventListener(resizeEvent,fit);
         window.removeEventListener('scroll',schedule);

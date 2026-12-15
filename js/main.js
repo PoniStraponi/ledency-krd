@@ -4,12 +4,6 @@
   const root = document.documentElement;
   const $ = (s, node=document) => node.querySelector(s);
   const $$ = (s, node=document) => Array.from(node.querySelectorAll(s));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const previewMotion = new URLSearchParams(location.search).get('motion');
-  // Отключение на сайте и системное снижение движения — разные режимы.
-  const motionOff = previewMotion==='off';
-  let quiet = motionOff || (previewMotion!=='on' && reduced.matches);
-  const behavior = () => quiet ? 'instant' : 'smooth';
   // В iOS при перемещении панелей встроенного браузера меняется даже 100svh.
   // Сохраняем геометрию во время пролистывания, но учитываем поворот и смену окна.
   const touchLayout = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints>0 && !matchMedia('(hover:hover)').matches);
@@ -54,7 +48,8 @@
     },135);
   });
   root.classList.replace('no-js','js');
-  root.classList.toggle('quiet', quiet);
+  // На любом устройстве активна полная версия всех видимых сцен.
+  root.classList.add('moving');
 
   // Часы из исходной версии. Местное время Краснодара.
   var CAFE_HOURS = [[480, 1200], [480, 1200], [480, 1200], [480, 1200], [480, 1200], [480, 1200], [480, 1200]];
@@ -158,7 +153,7 @@
   tablist.append(bar);
   const shelf=$('.shelf'), cards=$$('.dessert',shelf), viewer=$('.viewer'), large=$('img',viewer);
   const cycle=(index,n)=>(index+n)%n;
-  const chapters=initChapters({$, $$, still:()=>quiet});
+  const chapters=initChapters({$, $$});
   let active=0;
   const menu=$('#menu');
   // Светлые буквы проявляются под глазурью. Скринридеры видят только сами вкладки.
@@ -278,28 +273,27 @@
     });
     const target=boxes[active];
     const settleBar=()=>{pools=[target];paintChocolate()};
-    if(!animate||motionOff||!pools.length){settleBar();return}
+    if(!animate||!pools.length){settleBar();return}
     const previous=pools.filter(p=>p.h>1);
     const source=previous.reduce((a,b)=>a.w*a.h>b.w*b.h?a:b,{w:0,h:0});
     if(!source.h){settleBar();return}
-    const soft=quiet;
     const dx=target.x-source.x,dy=target.y-source.y;
     const dir=dx<0?-1:1,across=Math.abs(dy)>target.h*.68;
     const close=!across&&Math.abs(target.id-source.id)===1&&Math.abs(dx)<2.4*target.w;
     const lower=across&&dy<0?-1:1;
-    const offset=soft?0:Math.min(Math.abs(dx)*.32,target.w*.32);
+    const offset=Math.min(Math.abs(dx)*.32,target.w*.32);
     const startX=source.x+dir*offset,endX=target.x-dir*offset;
     const lane=across?(source.y+target.y)/2:target.y+target.h*.428;
-    const seed=previous.find(p=>p.id===active)||{...target,x:endX,y:soft?target.y:lane,w:0,h:0,rise:0};
-    const clock=performance.now(),duration=soft?215:close?545:575;
+    const seed=previous.find(p=>p.id===active)||{...target,x:endX,y:lane,w:0,h:0,rise:0};
+    const clock=performance.now(),duration=close?545:575;
     function pour(now){
       const t=Math.max(0,(now-clock)/duration);
-      if(t>=1||motionOff){settleBar();return}
+      if(t>=1){settleBar();return}
       // При повторном выборе собираем только уже видимые порции. Их
       // края замыкаются локально, без протягивания через остальные слова.
       // Между соседними вкладками передний край движется раньше заднего.
       // Пока шоколад тянется, в центре образуется плавная перетяжка.
-      if(close&&!soft&&source.id!==active&&previous.length===1){
+      if(close&&source.id!==active&&previous.length===1){
         const ahead=smooth((t-.105)/.45),behind=smooth((t-.265)/.43);
         const left=dir>0?behind:ahead,right=dir>0?ahead:behind;
         const x1=mix(source.x-source.w/2,target.x-target.w/2,left);
@@ -315,23 +309,23 @@
         flowFrame=requestAnimationFrame(pour);
         return;
       }
-      const drain=smooth(t/(soft?.72:close?.54:.38));
-      const bloom=smooth((t-(soft?.08:close?.2:.315))/(soft?.9:close?.50:.396));
-      const tension=soft?0:Math.sin(Math.PI*smooth((t-.53)/.44));
+      const drain=smooth(t/(close?.54:.38));
+      const bloom=smooth((t-(close?.2:.315))/(close?.50:.396));
+      const tension=Math.sin(Math.PI*smooth((t-.53)/.44));
       pools=previous.filter(p=>p.id!==active&&drain<1).map(p=>({
         ...p,x:p.x+(p===source?dir*offset:0)*drain,
-        y:mix(p.y,soft?p.y:p.y+lower*p.h*.41,drain),
+        y:mix(p.y,p.y+lower*p.h*.41,drain),
         w:p.w*(1-drain),h:p.h*Math.pow(1-drain,.74),
         rise:p.rise*(1-smooth(t/.27)),gloss:drain*dir,bounce:0
       }));
       pools.push({...target,x:mix(seed.x,target.x,bloom),y:mix(seed.y,target.y,bloom),
         w:mix(seed.w,target.w,bloom)*(1+.026*tension),
         h:mix(seed.h,target.h,Math.pow(bloom,.76))*(1-.025*tension),
-        rise:mix(seed.rise,1,smooth((t-.47)/.53)),bounce:soft?0:.46,
+        rise:mix(seed.rise,1,smooth((t-.47)/.53)),bounce:.46,
         gloss:Math.sin(Math.PI*bloom)+tension*.36});
       const travel=(t-.12)/.37;
       let stream=null;
-      if(!soft&&travel>0&&travel<1&&Math.abs(dx)>.35*target.w&&source.id!==active){
+      if(travel>0&&travel<1&&Math.abs(dx)>.35*target.w&&source.id!==active){
         const weight=Math.sin(Math.PI*travel);
         const length=Math.abs(endX-startX);
         const reach=close?Math.min(target.w*.68,length*.93):Math.min(target.w*.85,length*.45);
@@ -354,7 +348,7 @@
     });
     alignBar(animate);
     chapters.drink(index,animate);
-    if(animate&&!quiet) groups[index].animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+    if(animate) groups[index].animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
   }
   tabs.forEach((tab,i)=>{
     const g=groups[i];
@@ -368,7 +362,7 @@
       e.preventDefault();
       if(i!==active) select(i);
       const pos=menu.getBoundingClientRect();
-      if(pos.height<=innerHeight+2 && Math.abs(pos.top)>1) menu.scrollIntoView({behavior:behavior(),block:'start'});
+      if(pos.height<=innerHeight+2 && Math.abs(pos.top)>1) menu.scrollIntoView({behavior:'smooth',block:'start'});
       if(location.protocol!=='file:') history.replaceState(null,'',tab.hash);
     });
     tab.addEventListener('keydown',e=>{
@@ -436,7 +430,7 @@
     }
   },.7);
   nearby('.footer-word',()=>{
-    for(const file of quiet?['word.webp']:['word.webp','flow.webp?v=2']){
+    for(const file of ['word.webp','flow.webp?v=2']){
       const image=new Image();
       image.fetchPriority='low';
       image.src='img/brand/cocoa-'+file;
@@ -460,13 +454,13 @@
     if(open){
       lastExpand=e.detail ? {time:e.timeStamp,x:e.clientX,y:e.clientY} : null;
       cards.slice(firstNew).forEach(warmSection);
-      if(!quiet)cards.slice(firstNew).forEach((a,i)=>a.parentNode.animate([
+      cards.slice(firstNew).forEach((a,i)=>a.parentNode.animate([
         {opacity:0,transform:'scale(.64)'},{opacity:1,transform:'scale(1.045)',offset:.7},{transform:'scale(1)'}
       ],{delay:36*i,duration:540,easing:'cubic-bezier(.22,.69,.22,1)',fill:'backwards'}));
       if(!e.detail)cards[firstNew].focus({preventScroll:true});
       const item=cards[firstNew].parentElement;
       const top=item.offsetTop-item.offsetHeight/2+shelf.getBoundingClientRect().top;
-      if(top>innerHeight*.54)scrollBy({top:top-innerHeight*.23,behavior:behavior()});
+      if(top>innerHeight*.54)scrollBy({top:top-innerHeight*.23,behavior:'smooth'});
     }else{
       const newTop=scrollY+more.getBoundingClientRect().top;
       const target=newTop-Math.min(before,innerHeight*.85);
@@ -477,7 +471,7 @@
   const captions=cards.map(card=>$('span',card).textContent.trim());
   const clips=cards.map(card=>{
     const movie=$('video',card);
-    return movie ? {src:movie.dataset.src, preview:movie.dataset.preview||movie.dataset.src, paused:false, manual:false} : null;
+    return movie ? {src:movie.dataset.src, preview:movie.dataset.preview||movie.dataset.src, paused:false} : null;
   });
   const indexOfCard=el=>cards.indexOf(el);
   function makeToggle(){
@@ -506,8 +500,7 @@
     const blocked=document.hidden || !!$('dialog[open]');
     for(const entry of previews.values()){
       const {video,clip,button,index}=entry;
-      const run=entry.visible && !blocked && !clip.paused &&
-        (clip.manual || (!motionOff && !navigator.connection?.saveData));
+      const run=entry.visible && !blocked && !clip.paused;
       if(!run) {
         if(!video.paused)video.pause();
         continue;
@@ -523,7 +516,7 @@
   nearby('.bubbles video',video=>{if(!video.poster)video.poster=video.dataset.poster});
   // Встроенный WebKit может ждать появления невидимого видео и не
   // завершить загрузку страницы. Сначала загружаем фото и шрифты.
-  if(!economical && !motionOff){
+  if(!economical){
     const warmClips=()=>nearby('.bubbles video',video=>{
       if(video.hasAttribute('src'))return;
       video.preload='auto';
@@ -554,7 +547,6 @@
     video.addEventListener('pause',update);
     button.addEventListener('click',()=>{
       clip.paused=!video.paused;
-      clip.manual=!clip.paused;
       entry.visible=true;
       syncMovie();
       update();
@@ -638,7 +630,7 @@
     if(!viewer.open || closing)return;
     closing=true;
     viewer.classList.remove('presented');
-    if(quiet || document.hidden)finishClose();
+    if(document.hidden)finishClose();
     else closeTimer=setTimeout(finishClose,450);
   }
   veil.addEventListener('transitionend',e=>{
@@ -758,10 +750,10 @@
     gsap.registerPlugin(ScrollTrigger);
     if(touchLayout)ScrollTrigger.config({ignoreMobileResize:true,autoRefreshEvents:'none'});
   }
-  let pageMotion,deckMotion,carousel,transition,frame,activeArt=0,sceneVisible=false,drag=null;
-  let cup=null,drawing=false,loadStarted=false,once=false;
+  let deckMotion,carousel,transition,frame,activeArt=0,sceneVisible=false,drag=null;
+  let cup=null,drawing=false,loadStarted=false;
   let pointer={x:0,y:0},lastFrame=0;
-  const activeStage=()=>!quiet && !document.hidden && sceneVisible && !$('dialog[open]');
+  const activeStage=()=>!document.hidden && sceneVisible && !$('dialog[open]');
   const prepared=new Map();
   function prepareArt(group){
     if(!prepared.has(group)){
@@ -779,7 +771,7 @@
     const room=$('#about .interior img');
     room.fetchPriority='high';
     warmSection($('#about .collage'));
-    if(!economical && !quiet && !document.hidden){
+    if(!economical && !document.hidden){
       prepareArt(groupsArt[1]).then(()=>prepareArt(groupsArt[2]));
     }
   });
@@ -808,7 +800,7 @@
   }
   function autoplay(){
     carousel?.kill();
-    if(quiet||!canTween) return;
+    if(!canTween) return;
     carousel=gsap.delayedCall(7.6,()=>changeArt(activeArt+1));
     sync();
   }
@@ -817,7 +809,7 @@
     if(deckMotion){deckMotion.revert();deckMotion=null}
   }
   function floatCurrent(){
-    if(!canTween||quiet)return;
+    if(!canTween)return;
     const current=groupsArt[activeArt];
     deckMotion=gsap.context(()=>{
       frame=gsap.timeline({paused:!activeStage()});
@@ -844,7 +836,7 @@
     settle();
     activeArt=index;
     describeScene();
-    if(quiet||!canTween){
+    if(!canTween){
       prev.classList.remove('current');
       next.classList.add('current');
       return;
@@ -918,21 +910,20 @@
   new IntersectionObserver(entries=>{
     const e=entries[entries.length-1];
     sceneVisible=e.isIntersecting && e.intersectionRatio>0;
-    if(sceneVisible && canTween && !quiet)initCup();
+    if(sceneVisible && canTween)initCup();
     sync();
   },{threshold:[0,.001]}).observe(hero);
   document.addEventListener('visibilitychange',sync);
   $$('dialog').forEach(d=>new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']}));
 
   function choreograph(){
-    pageMotion=gsap.context(()=>{
+    gsap.context(()=>{
       const clearChocolate=window.temperLettering?.($('#brand-title'));
-      if(!once && scrollY<20){
+      if(scrollY<20){
         gsap.timeline({defaults:{ease:'power3.out'}})
           .from('.primary',{opacity:0,duration:.49},.53)
           .from('.header,.hero-foot',{opacity:.15,duration:.55},.05);
       }
-      once=true;
       const aimX=gsap.quickTo(pointer,'x',{duration:.72,ease:'power3.out'});
       const aimY=gsap.quickTo(pointer,'y',{duration:.72,ease:'power3.out'});
       const movers=$$('.composition').map((el,i)=>({
@@ -969,35 +960,10 @@
       };
     });
   }
-  let clearSubtleLogo;
-  function applyMotion(){
-    artRequest++;
-    clearSubtleLogo?.();
-    clearSubtleLogo=null;
-    if(motionOff)alignBar(false);
-    settle();
-    carousel?.kill();
-    carousel=frame=null;
-    pageMotion?.revert();
-    root.classList.toggle('quiet',quiet);
-    root.classList.toggle('moving',!quiet);
-    root.classList.toggle('subtle',quiet && !motionOff);
-    if(quiet && !motionOff && canTween)clearSubtleLogo=window.temperLettering?.($('#brand-title'),{motion:'subtle'});
-    for(const clip of clips)if(clip)clip.manual=false;
-    syncMovie();
-    chapters.sync();
-    if(!quiet&&canTween){
-      if(sceneVisible)initCup();
-      choreograph();
-      if(scrollY<100) changeArt(activeArt,1,true);
-      else { floatCurrent(); autoplay() }
-    } else {
-      cup?.pose(0,0);
-    }
-  }
-  reduced.addEventListener('change',()=>{quiet=motionOff||reduced.matches; applyMotion()});
-  applyMotion();
   if(canTween){
+    choreograph();
+    if(scrollY<100)changeArt(activeArt,1,true);
+    else { floatCurrent(); autoplay() }
     const resize=new ResizeObserver(refreshLayout);
     resize.observe($('.choices'));
     if(!touchLayout)resize.observe($('.prices'));

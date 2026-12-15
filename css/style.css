@@ -426,21 +426,16 @@ details p { padding:0 2.2em 1.4em .25em; max-width:38em; text-wrap:pretty }
   .hero-foot { font-size:.875rem }
 }
 @media screen {
-  html:not(.quiet) { scroll-behavior:smooth }
-  html:not(.quiet) .scroll span::before { animation:scrollDot 1.9s var(--ease) infinite }
-  html:not(.quiet) .drawer[open] { animation:openDrawer .32s var(--glide) }
-  html:not(.quiet) .entrance[open] { animation:zoom .24s var(--ease) }
-  html:not(.quiet) details[open] p { animation:answer .23s var(--ease) }
+  html { scroll-behavior:smooth }
+  html .scroll span::before { animation:scrollDot 1.9s var(--ease) infinite }
+  html .drawer[open] { animation:openDrawer .32s var(--glide) }
+  html .entrance[open] { animation:zoom .24s var(--ease) }
+  html details[open] p { animation:answer .23s var(--ease) }
 }
 @keyframes scrollDot { 0% { opacity:0; transform:translateY(-3px) } 22% { opacity:1 } 78%,100% { opacity:0; transform:translateY(12px) } }
 @keyframes openDrawer { from { transform:translateY(-100%) } }
 @keyframes zoom { from { opacity:0; transform:scale(.965) } }
 @keyframes answer { from { opacity:0; transform:translateY(7px) } }
-@media (prefers-reduced-motion:reduce) {
-  html:not(.moving) *,html:not(.moving) *::before,html:not(.moving) *::after { transition-duration:0s!important; animation:none!important }
-  html:not(.moving) :is(.button:hover,.button:active,button:active,.dessert:hover img,.dessert:hover video) { scale:1; transform:none }
-}
-.quiet *,.quiet *::before,.quiet *::after { transition-duration:0s!important; animation:none!important }
 @media print {
   .header,.scene,.hero-foot,.primary,.drawer,.menu-photo,.tabs,.rail-controls,.motion,.load-map { display:none!important }
   .hero { height:26vw; min-height:0 }
