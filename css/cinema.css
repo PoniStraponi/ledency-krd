@@ -39,7 +39,7 @@
   #ways summary { padding-block:.5em }
 }
 @media(max-width:760px) {
-  #ways { padding-top:clamp(72px,10svh,103px) }
+  #ways { padding-top:clamp(72px,calc(10 * var(--page-unit,1svh)),103px) }
   .cinema-cut { width:min(83vw,440px) }
   .cinema .dialogue { text-align:center; font-size:clamp(1.25rem,6.35vw,2.38rem) }
   .dialogue span:last-child { margin:.6em auto 0; text-indent:0; font-size:.76em; max-width:22em }
@@ -54,10 +54,10 @@
 .cinema { display:grid; position:relative; margin-bottom:clamp(40px,4.1vw,80px) }
 /* Сцена остаётся в поле зрения за счёт обычной прокрутки страницы. */
 .cinema-stage.hold { display:flow-root }
-.cinema-stage.hold::after { content:''; display:block; height:clamp(330px,70svh,820px) }
+.cinema-stage.hold::after { content:''; display:block; height:clamp(330px,calc(70 * var(--page-unit,1svh)),820px) }
 .hold .cinema {
   position:sticky;
-  top:max(88px,calc((100svh - var(--cinema-height)) * .5 + 18px))
+  top:max(88px,calc((var(--page-height,100svh) - var(--cinema-height)) * .5 + 18px))
 }
 .film-intro,.coffee-invitation {
   grid-area:1 / 1; display:grid; grid-template-columns:38% 58%; gap:4%;
@@ -71,7 +71,7 @@
 .coffee-still .red-berry { width:7.8%; left:80%; top:13% }
 .coffee-still .topping { width:12%; left:36%; bottom:-3%; rotate:-45deg }
 .invitation-copy h2 { font-size:clamp(2rem,4.2vw,5.1rem); text-transform:none; text-wrap:balance }
-.invitation-copy em { font:inherit; font-family:var(--accent); color:#a05020; white-space:nowrap }
+.invitation-copy em { display:block; margin-top:-.34em; font:inherit; font-family:var(--accent); color:#a05020; white-space:nowrap }
 .invitation-copy p { margin-top:.56em; font-size:clamp(1.07rem,1.8vw,2.1rem); text-wrap:balance; max-width:32em }
 .cinema:not(.projecting) .coffee-invitation { grid-area:2 / 1; margin-top:1.9em; display:block; text-align:center }
 .cinema-stage:not(.hold) .projecting .coffee-invitation { grid-area:2 / 1; margin-top:clamp(36px,6vw,78px) }
@@ -83,7 +83,6 @@
   .coffee-still { width:min(80vw,400px) }
   .invitation-copy { text-align:center }
   .invitation-copy h2 { font-size:clamp(1.98rem,9vw,3.55rem) }
-  .invitation-copy em { display:block }
   .invitation-copy p { font-size:clamp(1rem,4.68vw,1.42rem); margin:.68em auto 0 }
 }
 #ways summary { border-radius:1em }

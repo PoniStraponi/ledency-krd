@@ -10,6 +10,7 @@
   const art=box.querySelectorAll('.coffee-still img');
   const copy=box.querySelectorAll('.invitation-copy > *');
   const stage=box.parentElement;
+  const resizeEvent=root.style.getPropertyValue('--page-height')?'layoutresize':'resize';
   let context=null,mode='';
   function sync(){
     const next=root.classList.contains('moving')?'full':root.classList.contains('subtle')?'subtle':'off';
@@ -66,7 +67,7 @@
       function fit(){
         const h=Math.max(intro.offsetHeight,invite.offsetHeight);
         stage.style.setProperty('--cinema-height',h+'px');
-        const available=window.innerHeight;
+        const available=parseFloat(root.style.getPropertyValue('--page-height'))||window.innerHeight;
         const canHold=h+110<=available;
         if(canHold!==pinned){
           pinned=canHold;
@@ -110,14 +111,14 @@
       resize.observe(intro);
       resize.observe(invite);
       watch.observe(box);
-      window.addEventListener('resize',fit);
+      window.addEventListener(resizeEvent,fit);
       window.addEventListener('scroll',schedule,{passive:true});
       document.addEventListener('visibilitychange',visibility);
       return ()=>{
         cancelAnimationFrame(frame);
         watch.disconnect();
         resize.disconnect();
-        window.removeEventListener('resize',fit);
+        window.removeEventListener(resizeEvent,fit);
         window.removeEventListener('scroll',schedule);
         stage.classList.remove('hold');
         stage.style.removeProperty('--cinema-height');

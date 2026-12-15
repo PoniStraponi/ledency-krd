@@ -347,7 +347,7 @@ details p { padding:0 2.2em 1.4em .25em; max-width:38em; text-wrap:pretty }
 }
 @media (max-width:760px) {
   :root { --gutter:5.35vw }
-  .header,.header.docked { height:clamp(60px,8.2svh,78px); font-size:clamp(.87rem,3.55vw,1.08rem); gap:5vw }
+  .header,.header.docked { height:clamp(60px,calc(8.2 * var(--page-unit,1svh)),78px); font-size:clamp(.87rem,3.55vw,1.08rem); gap:5vw }
   .header .mark,.header.docked .mark { width:clamp(44px,13vw,72px) }
   .phone { gap:.6em }
   .section { padding-block:62px }
@@ -429,7 +429,7 @@ details p { padding:0 2.2em 1.4em .25em; max-width:38em; text-wrap:pretty }
   html:not(.quiet) { scroll-behavior:smooth }
   html:not(.quiet) .scroll span::before { animation:scrollDot 1.9s var(--ease) infinite }
   html:not(.quiet) .drawer[open] { animation:openDrawer .32s var(--glide) }
-  html:not(.quiet) .viewer[open],html:not(.quiet) .entrance[open] { animation:zoom .24s var(--ease) }
+  html:not(.quiet) .entrance[open] { animation:zoom .24s var(--ease) }
   html:not(.quiet) details[open] p { animation:answer .23s var(--ease) }
 }
 @keyframes scrollDot { 0% { opacity:0; transform:translateY(-3px) } 22% { opacity:1 } 78%,100% { opacity:0; transform:translateY(12px) } }
@@ -459,7 +459,7 @@ details p { padding:0 2.2em 1.4em .25em; max-width:38em; text-wrap:pretty }
 .header.docked { background:var(--peach) }
 .hero {
   background:var(--peach); color:var(--ink); position:relative; isolation:isolate; overflow:hidden;
-  container-type:size; height:100vh; height:100svh; min-height:max(585px,49vw)
+  container-type:size; height:100vh; height:var(--page-height,100svh); min-height:max(585px,49vw)
 }
 .hero-content { position:absolute; top:48.2%; left:var(--gutter); translate:0 -50%; width:38.2%; z-index:2 }
 h1,.word,.tagline,.footer-word { width:100%; height:auto }
@@ -533,7 +533,7 @@ h1,.word,.tagline,.footer-word { width:100%; height:auto }
   .burger:hover { background:#41231215; color:var(--ink) }
 }
 @media (max-aspect-ratio: 5/4) and (min-width:761px) {
-  .hero { height:clamp(650px,91vw,100svh) }
+  .hero { height:clamp(650px,91vw,var(--page-height,100svh)) }
   .hero-content { top:46%; width:39% }
   .scene { width:59vw; top:49% }
   .hero-foot { flex-direction:column; gap:0; align-items:start; justify-content:center; bottom:6% }
@@ -547,7 +547,7 @@ h1,.word,.tagline,.footer-word { width:100%; height:auto }
   .no-js .header nav { background:var(--peach) }
 }
 @media (max-width:760px) and (orientation:portrait), (max-width:620px) {
-  .header,.header.docked { height:clamp(58px,8.35svh,85px); font-size:clamp(.84rem,3.58vw,1.15rem); gap:5.5vw }
+  .header,.header.docked { height:clamp(58px,calc(8.35 * var(--page-unit,1svh)),85px); font-size:clamp(.84rem,3.58vw,1.15rem); gap:5.5vw }
   .header .mark,.header.docked .mark { width:clamp(46px,14vw,76px) }
   .hero { min-height:clamp(620px,169vw,930px) }
   .hero-content { top:12%; width:min(76vw,38cqh); left:50%; translate:-50% 0; text-align:center; position:absolute; display:contents }

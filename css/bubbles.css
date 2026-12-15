@@ -2,21 +2,21 @@
 @media screen {
   .section.showcase {
     background:radial-gradient(ellipse at 50% 62%,#ffe4d1aa,transparent 58%),var(--paper);
-    display:flex; flex-direction:column; justify-content:center; min-height:100dvh;
-    padding-block:calc(72px + 1.65svh) 2.8svh;
+    display:flex; flex-direction:column; justify-content:center; min-height:var(--page-height,100dvh);
+    padding-block:calc(72px + calc(1.65 * var(--page-unit,1svh))) calc(2.8 * var(--page-unit,1svh));
     position:relative; isolation:isolate;
   }
   .showcase .shelf-head { margin:0 auto; position:relative; display:block; padding:0 }
-  .showcase .shelf-head h2 { font-size:clamp(3rem,min(5.8vw,8.5svh),7.3rem) }
-  .showcase .shelf-head p { margin:.26em auto 0; max-width:35em; font-size:clamp(1rem,min(1.47vw,2.4svh),1.58rem) }
+  .showcase .shelf-head h2 { font-size:clamp(3rem,min(5.8vw,calc(8.5 * var(--page-unit,1svh))),7.3rem) }
+  .showcase .shelf-head p { margin:.26em auto 0; max-width:35em; font-size:clamp(1rem,min(1.47vw,calc(2.4 * var(--page-unit,1svh))),1.58rem) }
   .showcase .shelf-head p span { display:block }
-  .shelf-head .sweets { inset:0; width:min(100%,145svh); margin:auto }
+  .shelf-head .sweets { inset:0; width:min(100%,calc(145 * var(--page-unit,1svh))); margin:auto }
   .shelf-head .sweets .piece:first-child { width:8.6%; left:20%; top:43% }
   .shelf-head .sweets .piece:nth-child(2) { width:7.8%; left:80%; top:42% }
   .shelf-head .sweets .piece:nth-child(3) { left:26%; top:53%; width:2.8% }
   .shelf-head .sweets .piece:nth-child(4) { left:74%; top:22%; width:4% }
   .shelf-head .sweets .piece:nth-child(n+5) { display:none }
-  .bubbles { position:relative; max-width:1920px; width:min(100%,calc(169svh - 170px)); margin:0 auto }
+  .bubbles { position:relative; max-width:1920px; width:min(100%,calc(calc(169 * var(--page-unit,1svh)) - 170px)); margin:0 auto }
   .bubbles { container-type:inline-size }
   .bubbles .shelf { position:relative; margin:0; overflow:visible; scroll-snap-type:none; cursor:default; overflow-anchor:none }
   .bubbles .rail { position:relative; display:block; padding:0; width:100%; height:41cqw }
@@ -66,13 +66,15 @@
     transform:translateY(.45em); transition:opacity .25s,transform .33s var(--ease);pointer-events:none }
   .bubbles .dessert:has(video)>span { inset:auto 0 42% }
   .bubbles .rail li .video-toggle { position:absolute; inset:auto 50% min(7%,calc(50% - 52px)) auto; margin:0;
-    translate:50% 0; color:var(--cream); width:clamp(44px,17%,58px); height:auto; z-index:3; border:0;
+    translate:50% 0; color:var(--cream); --diameter:clamp(44px,17cqw,58px);
+    width:var(--diameter); height:var(--diameter); padding:0; box-sizing:border-box;
+    appearance:none; -webkit-appearance:none; border-radius:50%; z-index:3; border:0;
     background:#301507ce; transition:background .25s,opacity .25s }
   .bubbles .rail li .video-toggle:hover { background:#2c160bf5 }
-  .bubbles .video-toggle .i { width:80%; height:80% }
+  .bubbles .video-toggle .i { width:48%; height:48% }
   .bubbles .dessert:focus-visible { outline:3px solid var(--ink);outline-offset:6px }
   .bubbles .dessert:focus-visible span { opacity:1; transform:none }
-  .showcase .more-sweets { font-size:clamp(1rem,min(1.48vw,2.7svh),1.6rem); display:flex; background:var(--ink); color:var(--paper); width:fit-content; margin:0 auto; gap:.68em }
+  .showcase .more-sweets { font-size:clamp(1rem,min(1.48vw,calc(2.7 * var(--page-unit,1svh))),1.6rem); display:flex; background:var(--ink); color:var(--paper); width:fit-content; margin:0 auto; gap:.68em }
   .showcase .more-sweets .i { rotate:90deg; width:1.04em; height:1.04em }
   .showcase .more-sweets[aria-expanded=true] .i { rotate:-90deg }
   .showcase .more-sweets:hover { color:var(--ink); background:var(--peach) }
@@ -113,8 +115,8 @@
   .bubbles .rail li:has(.dessert:hover) { z-index:4 }
 }
 @media screen and (max-width:760px) {
-  .section.showcase { padding-block:calc(68px + 4svh) 6svh }
-  .bubbles { width:100%; margin-block:2.2svh }
+  .section.showcase { padding-block:calc(68px + calc(4 * var(--page-unit,1svh))) calc(6 * var(--page-unit,1svh)) }
+  .bubbles { width:100%; margin-block:calc(2.2 * var(--page-unit,1svh)) }
   .showcase .shelf-head h2 { font-size:10.1vw }
   .showcase .shelf-head p { font-size:clamp(1rem,4vw,1.25rem);max-width:22em;margin-top:.7em }
   .showcase .shelf-head .sweets { inset:0; height:15vw }
@@ -145,7 +147,7 @@
   .bubbles .rail li:nth-child(18) { --x:21%; --y:244.5cqw; --d:37% }
   .bubbles .rail li:nth-child(19) { --x:51.5%; --y:254cqw; --d:24% }
   .bubbles .rail li .video-toggle { width:44px; height:44px; padding:0; bottom:min(1%,calc(50% - 50px)); background:transparent }
-  .bubbles .rail li .video-toggle .i { width:clamp(23px,32cqw,39px); height:auto; aspect-ratio:1; padding:clamp(4px,6cqw,8px); border-radius:50%; background:#261109a6; box-sizing:border-box }
+  .bubbles .rail li .video-toggle .i { --glyph:clamp(23px,32cqw,39px); width:var(--glyph); height:var(--glyph); padding:clamp(4px,6cqw,8px); border-radius:50%; background:#261109a6; box-sizing:border-box }
   .bubbles .rail li .video-toggle:hover { background:transparent }
   .bubbles .rail li .video-toggle.playing:not(:focus-visible) .i { opacity:.78 }
   .bubbles .frame { box-shadow:0 6px 6px -4px #85442633,0 15px 20px -9px #6a300e40 }

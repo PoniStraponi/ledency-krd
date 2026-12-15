@@ -81,7 +81,40 @@
 .rail .frame:has(video) .zoom { left:12px; right:auto }
 .video-toggle { margin-top:calc(100% / .96 - 58px) }
 .rail .video-toggle { background:#27120592 }
-.viewer::backdrop { background:#271205eb; backdrop-filter:blur(8px) }
+/* WebKit иногда оставляет резкий фон под dialog. Размываем только
+   видимые элементы, без полноэкранного фильтра на всю страницу. */
+.viewer-behind { transition:filter .27s ease-in-out }
+.header.viewer-behind { transition:filter .27s ease-in-out, translate .32s var(--glide) }
+body:has(.viewer.presented) .viewer-behind {
+  filter:blur(8px);
+  transition:filter .36s cubic-bezier(.25,.55,.3,1), translate .32s var(--glide)
+}
+body:has(.viewer[open]) #vitrina .frame,
+body:has(.viewer[open]) #vitrina .sugar-air i { animation-play-state:paused }
+.quiet dialog.viewer .viewer-panel { transition:none }
+.viewer::backdrop { background:transparent }
+dialog.viewer {
+  position:fixed; inset:0; width:100%; height:100%; max-width:none;
+  margin:auto; padding:0; overflow:hidden; background:transparent;
+  display:grid; place-items:center;
+}
+.viewer .viewer-veil {
+  position:absolute; inset:0; pointer-events:none; opacity:0;
+  background:rgb(37 17 7 / .72);
+  transition:opacity .34s ease-in-out
+}
+.viewer .viewer-panel {
+  position:relative; opacity:0; transform:translateY(12px) scale(.96);
+  transition:opacity .29s ease-in, transform .31s cubic-bezier(.45,0,.7,.5)
+}
+.viewer.presented .viewer-veil { opacity:1; transition:opacity .4s cubic-bezier(.2,.55,.3,1) }
+.viewer.presented .viewer-panel {
+  opacity:1; transform:none;
+  transition:opacity .32s ease-out .05s, transform .45s cubic-bezier(.18,.8,.24,1) .03s
+}
+.viewer .movie-controls .video-toggle { width:44px; height:44px; padding:0; appearance:none; -webkit-appearance:none }
+.viewer .movie-controls .video-toggle .i { width:22px; height:22px }
+
 .viewer .close { z-index:2 }
 .viewer figure { max-width:72vw }
 .viewer img,.viewer video { max-height:min(76svh,calc(100svh - 110px)); max-width:72vw; border-radius:14px }

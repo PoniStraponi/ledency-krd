@@ -10,6 +10,49 @@
   const motionOff = previewMotion==='off';
   let quiet = motionOff || (previewMotion!=='on' && reduced.matches);
   const behavior = () => quiet ? 'instant' : 'smooth';
+  // В iOS при перемещении панелей встроенного браузера меняется даже 100svh.
+  // Сохраняем геометрию во время пролистывания, но учитываем поворот и смену окна.
+  const touchLayout = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints>0 && !matchMedia('(hover:hover)').matches);
+  let pageWidth=0, pageHeight=0, resizeTimer=0, refreshTimer=0, touching=false;
+  function setViewport(){
+    pageWidth=root.clientWidth;
+    pageHeight=window.innerHeight;
+    if(touchLayout){
+      root.style.setProperty('--page-height',pageHeight+'px');
+      root.style.setProperty('--page-unit',(pageHeight/100)+'px');
+    }
+    root.classList.toggle('compact-height',pageHeight<=700);
+  }
+  setViewport();
+  // Обновляем сцены по отдельности после жеста и инерции. Глобальный
+  // refresh во время раскрытия витрины сбрасывал прокрутку в начало.
+  function refreshLayout(){
+    if(!window.ScrollTrigger)return;
+    clearTimeout(refreshTimer);
+    refreshTimer=setTimeout(()=>{
+      refreshTimer=0;
+      if(touching||ScrollTrigger.isScrolling())return refreshLayout();
+      if(document.hidden)return;
+      ScrollTrigger.getAll().forEach(trigger=>trigger.refresh());
+      ScrollTrigger.update();
+    },touchLayout?245:90);
+  }
+  if(touchLayout){
+    const touchState=e=>{touching=e.touches.length>0};
+    for(const event of ['touchstart','touchend','touchcancel'])addEventListener(event,touchState,{passive:true});
+    addEventListener('scroll',()=>{if(refreshTimer)refreshLayout()},{passive:true});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)touching=false});
+  }
+  addEventListener('resize',()=>{
+    if(!touchLayout){setViewport();return}
+    clearTimeout(resizeTimer);
+    if(pageWidth===root.clientWidth && Math.abs(innerHeight-pageHeight)<pageHeight*.25)return;
+    resizeTimer=setTimeout(()=>{
+      setViewport();
+      window.dispatchEvent(new Event('layoutresize'));
+      refreshLayout();
+    },135);
+  });
   root.classList.replace('no-js','js');
   root.classList.toggle('quiet', quiet);
 
@@ -97,7 +140,7 @@
   });
   drawer.addEventListener('close',()=>burger.setAttribute('aria-expanded','false'));
   drawer.addEventListener('click',e=>{ if(e.target.closest('a')) drawer.close() });
-  $$('dialog').forEach(dialog=>{
+  $$('dialog:not(.viewer)').forEach(dialog=>{
     $('.close',dialog).addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',e=>{
       if(e.target!==dialog) return;
@@ -340,7 +383,7 @@
     const index=tabs.findIndex(a=>a.hash===location.hash);
     if(initial || index!==-1) select(Math.max(index,0),false);
     const target=index>=0 ? $('#menu') : document.getElementById(location.hash.slice(1));
-    if(target && (initial || index>=0)) requestAnimationFrame(()=>target.scrollIntoView({behavior:'instant'}));
+    if(target && target!==document.body && (initial || index>=0)) requestAnimationFrame(()=>target.scrollIntoView({behavior:'instant'}));
   }
   followHash(true);
   addEventListener('hashchange',()=>followHash());
@@ -362,7 +405,52 @@
   }
 
   // У каждого десерта своё место. Кнопка раскрывает оставшиеся фотографии в том же облаке.
+  // Готовим следующую секцию до прокрутки к ней. Скрытые карточки
+  // и видеоролики вне витрины не занимают канал на первом экране.
+  const economical=!!navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType||'');
+  function warmImage(img){
+    if(img.loading==='lazy')img.loading='eager';
+    return img.decode().catch(()=>{});
+  }
+  function nearby(selector,prepare,distance=1.5){
+    const watch=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        watch.unobserve(entry.target);
+        prepare(entry.target);
+      }
+    },{rootMargin:Math.round(innerHeight*(economical ? .3 : distance))+'px 0px'});
+    $$(selector).forEach(el=>watch.observe(el));
+  }
+  const warmSection=el=>$$('img',el).forEach(warmImage);
+  nearby('#menu .blend.selected, .cinema, #visit .map',warmSection);
+  // Обложка следующей категории нужна уже в начале перетекания шоколада.
+  if(!economical)nearby('.tabs',()=>$$('.blend:not(.selected) img',menu).forEach(warmImage),.8);
+  // Не ждём первого касания: за один экран до кнопки готовим первый ряд.
+  if(!economical)nearby('.more-sweets',()=>{
+    const first=matchMedia('(max-width:760px)').matches?5:7;
+    for(const card of cards.slice(first,first+4)){
+      const video=$('video',card);
+      if(video)video.poster=video.dataset.poster;
+      else warmSection(card);
+    }
+  },.7);
+  nearby('.footer-word',()=>{
+    for(const file of quiet?['word.webp']:['word.webp','flow.webp?v=2']){
+      const image=new Image();
+      image.fetchPriority='low';
+      image.src='img/brand/cocoa-'+file;
+    }
+  });
   const more=$('.more-sweets');
+  let lastExpand;
+  // Если второе касание пришлось туда же, под пальцем уже может быть десерт.
+  shelf.addEventListener('click',e=>{
+    if(!lastExpand || !e.detail || e.timeStamp-lastExpand.time>340)return;
+    if(Math.hypot(e.clientX-lastExpand.x,e.clientY-lastExpand.y)>28)return;
+    e.preventDefault();
+    e.stopPropagation();
+  },true);
   more.addEventListener('click',e=>{
     const firstNew=matchMedia('(max-width:760px)').matches?5:7;
     const before=more.getBoundingClientRect().top;
@@ -370,16 +458,21 @@
     more.setAttribute('aria-expanded',String(open));
     $('span',more).textContent=open?'Свернуть витрину':'Ещё десерты';
     if(open){
+      lastExpand=e.detail ? {time:e.timeStamp,x:e.clientX,y:e.clientY} : null;
+      cards.slice(firstNew).forEach(warmSection);
       if(!quiet)cards.slice(firstNew).forEach((a,i)=>a.parentNode.animate([
         {opacity:0,transform:'scale(.64)'},{opacity:1,transform:'scale(1.045)',offset:.7},{transform:'scale(1)'}
       ],{delay:36*i,duration:540,easing:'cubic-bezier(.22,.69,.22,1)',fill:'backwards'}));
       if(!e.detail)cards[firstNew].focus({preventScroll:true});
-      const top=cards[firstNew].getBoundingClientRect().top;
+      const item=cards[firstNew].parentElement;
+      const top=item.offsetTop-item.offsetHeight/2+shelf.getBoundingClientRect().top;
       if(top>innerHeight*.54)scrollBy({top:top-innerHeight*.23,behavior:behavior()});
     }else{
-      scrollBy({top:more.getBoundingClientRect().top-before,behavior:'instant'});
+      const newTop=scrollY+more.getBoundingClientRect().top;
+      const target=newTop-Math.min(before,innerHeight*.85);
+      scrollTo({top:Math.max(target,0),behavior:'instant'});
     }
-    window.ScrollTrigger?.refresh();
+    refreshLayout();
   });
   const captions=cards.map(card=>$('span',card).textContent.trim());
   const clips=cards.map(card=>{
@@ -407,8 +500,7 @@
     video.load();
   }
 
-  // У каждой карточки собственная пауза. Видео попадают в сеть только
-  // при появлении в витрине и не перезапускаются при паузе соседа.
+  // У каждой карточки собственная пауза. Остановка одного видео не влияет на соседние.
   const previews=new Map();
   function syncMovie() {
     const blocked=document.hidden || !!$('dialog[open]');
@@ -426,13 +518,20 @@
       video.play().catch(()=>reflect(video,button,captions[index]));
     }
   }
-  // Подгружаем обложки незадолго до появления витрины, кроме скрытых карточек.
-  const covers=new IntersectionObserver(entries=>{
-    for(const {target,isIntersecting} of entries) if(isIntersecting){
-      target.poster=target.dataset.poster;
-      covers.unobserve(target);
-    }
-  },{rootMargin:'500px 0px'});
+  // Забираем обложки и первые кадры на подходе к витрине.
+  // Воспроизведение запускается только когда ролик появляется на экране.
+  nearby('.bubbles video',video=>{if(!video.poster)video.poster=video.dataset.poster});
+  // Встроенный WebKit может ждать появления невидимого видео и не
+  // завершить загрузку страницы. Сначала загружаем фото и шрифты.
+  if(!economical && !motionOff){
+    const warmClips=()=>nearby('.bubbles video',video=>{
+      if(video.hasAttribute('src'))return;
+      video.preload='auto';
+      video.src=previews.get(video).clip.preview;
+    },.8);
+    if(document.readyState==='complete')warmClips();
+    else window.addEventListener('load',warmClips,{once:true});
+  }
   const inFrame=new IntersectionObserver(entries=>{
     for(const {target,isIntersecting,intersectionRatio} of entries)
       previews.get(target).visible=isIntersecting && intersectionRatio>0;
@@ -458,10 +557,14 @@
       clip.manual=!clip.paused;
       entry.visible=true;
       syncMovie();
+      update();
     });
-    covers.observe(video);
-    inFrame.observe(video);
   });
+  // При прямой ссылке на витрину Safari иначе может ждать старта видео
+  // до окончания загрузки страницы. Обложки доступны с первого кадра.
+  const watchVideos=()=>previews.forEach(({video})=>inFrame.observe(video));
+  if(document.readyState==='complete')watchVideos();
+  else window.addEventListener('load',watchVideos,{once:true});
   $$('dialog').forEach(d=>new MutationObserver(syncMovie).observe(d,{attributes:true,attributeFilter:['open']}));
 
   const caption=$('figcaption',viewer);
@@ -512,7 +615,8 @@
   function showImage(){
     movieWanted=false;
     player.hidden=true;
-    large.src=cards[current].href;
+    const thumb=$('img',cards[current]);
+    large.src=thumb?.currentSrc || cards[current].href;
     large.alt=captions[current];
     large.hidden=false;
   }
@@ -521,6 +625,28 @@
     showImage();
     caption.textContent=captions[current]+' · Видео недоступно';
   });
+  // Сохраняем фокус и блокировку прокрутки до конца исчезновения подложки.
+  const veil=$('.viewer-veil',viewer);
+  let closing=false,closeTimer;
+  function finishClose(){
+    if(!closing)return;
+    clearTimeout(closeTimer);
+    closing=false;
+    viewer.close();
+  }
+  function dismissViewer(){
+    if(!viewer.open || closing)return;
+    closing=true;
+    viewer.classList.remove('presented');
+    if(quiet || document.hidden)finishClose();
+    else closeTimer=setTimeout(finishClose,450);
+  }
+  veil.addEventListener('transitionend',e=>{
+    if(e.propertyName==='opacity' && closing)finishClose();
+  });
+  $('.close',viewer).addEventListener('click',dismissViewer);
+  viewer.addEventListener('click',e=>{if(e.target===viewer)dismissViewer()});
+  viewer.addEventListener('cancel',e=>{e.preventDefault();dismissViewer()});
   function showPhoto(i) {
     current=cycle(i,cards.length);
     const name=captions[current], clip=clips[current];
@@ -536,7 +662,16 @@
       updateSeek();
       reflect(movie,toggle,name);
     }else showImage();
+    const background=$$('.header, #about, #vitrina .shelf-head, #vitrina li, #vitrina .more-sweets, #vitrina .sugar-air i, #menu');
+    const visible=background.filter(el=>{
+      const r=el.getBoundingClientRect();
+      return r.bottom>0 && r.top<innerHeight && r.width>0;
+    });
+    visible.forEach(el=>el.classList.add('viewer-behind'));
     viewer.showModal();
+    // Фиксируем начальный кадр после выхода dialog из display:none.
+    void veil.offsetWidth;
+    viewer.classList.add('presented');
     syncMovie();
     if(clip){
       const preview=$('video',cards[current]);
@@ -546,6 +681,11 @@
     }
   }
   viewer.addEventListener('close',()=>{
+    if(viewer.open)return;
+    $$('.viewer-behind').forEach(el=>el.classList.remove('viewer-behind'));
+    clearTimeout(closeTimer);
+    closing=false;
+    viewer.classList.remove('presented');
     movieWanted=false;
     unload(movie);
     player.hidden=true;
@@ -614,15 +754,41 @@
   const canvas=$('.object canvas');
 
   const canTween=!!(window.gsap && window.ScrollTrigger);
-  if(canTween) gsap.registerPlugin(ScrollTrigger);
+  if(canTween){
+    gsap.registerPlugin(ScrollTrigger);
+    if(touchLayout)ScrollTrigger.config({ignoreMobileResize:true,autoRefreshEvents:'none'});
+  }
   let pageMotion,deckMotion,carousel,transition,frame,activeArt=0,sceneVisible=false,drag=null;
   let cup=null,drawing=false,loadStarted=false,once=false;
   let pointer={x:0,y:0},lastFrame=0;
   const activeStage=()=>!quiet && !document.hidden && sceneVisible && !$('dialog[open]');
+  const prepared=new Map();
+  function prepareArt(group){
+    if(!prepared.has(group)){
+      const pictures=$$('img',group).map(img=>{
+        if(img.dataset.srcset)img.srcset=img.dataset.srcset;
+        if(img.dataset.src)img.src=img.dataset.src;
+        return warmImage(img);
+      });
+      prepared.set(group,Promise.all(pictures));
+    }
+    return prepared.get(group);
+  }
+  const firstScene=prepareArt(groupsArt[0]);
+  firstScene.then(()=>{
+    const room=$('#about .interior img');
+    room.fetchPriority='high';
+    warmSection($('#about .collage'));
+    if(!economical && !quiet && !document.hidden){
+      prepareArt(groupsArt[1]).then(()=>prepareArt(groupsArt[2]));
+    }
+  });
+  // Пока следующая композиция декодируется, оставляем текущую на месте.
+  let artRequest=0;
   function initCup(){
     if(loadStarted||!window.makeCup||location.protocol==='file:') return;
     loadStarted=true;
-    makeCup(canvas).then(obj=>{
+    firstScene.then(()=>makeCup(canvas)).then(obj=>{
       cup=obj;
       cup.pose(0,0);
       canvas.parentElement.classList.add('model-ready');
@@ -668,6 +834,12 @@
   }
   function changeArt(index,dir=1,enter=false){
     index=cycle(index,groupsArt.length);
+    const request=++artRequest;
+    prepareArt(groupsArt[index]).then(()=>{
+      if(request===artRequest)showArt(index,dir,enter);
+    });
+  }
+  function showArt(index,dir,enter){
     const prev=groupsArt[activeArt],next=groupsArt[index];
     settle();
     activeArt=index;
@@ -716,7 +888,7 @@
   scene.addEventListener('pointerdown',e=>{
     if(!e.isPrimary || e.button!==0) return;
     drag={x:e.clientX,y:e.clientY,t:performance.now()};
-    scene.setPointerCapture(e.pointerId);
+    if(e.pointerType==='mouse')scene.setPointerCapture(e.pointerId);
     carousel?.pause();
   });
   scene.addEventListener('pointerup',e=>{
@@ -799,6 +971,7 @@
   }
   let clearSubtleLogo;
   function applyMotion(){
+    artRequest++;
     clearSubtleLogo?.();
     clearSubtleLogo=null;
     if(motionOff)alignBar(false);
@@ -825,9 +998,10 @@
   reduced.addEventListener('change',()=>{quiet=motionOff||reduced.matches; applyMotion()});
   applyMotion();
   if(canTween){
-    const resize=new ResizeObserver(()=>ScrollTrigger.refresh());
-    resize.observe($('.prices'));
+    const resize=new ResizeObserver(refreshLayout);
     resize.observe($('.choices'));
-    document.fonts.ready.then(()=>ScrollTrigger.refresh());
+    if(!touchLayout)resize.observe($('.prices'));
+    document.fonts.ready.then(refreshLayout);
+    if(touchLayout && document.readyState!=='complete')window.addEventListener('load',refreshLayout,{once:true});
   }
 })();

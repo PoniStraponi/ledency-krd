@@ -1,24 +1,24 @@
 /* Одно полотно на все пять категорий. Размеры задаёт самая длинная таблица. */
 @media screen {
   .js #menu {
-    min-height:100vh; min-height:100dvh;
+    min-height:100vh; min-height:var(--page-height,100dvh);
     display:grid; align-items:center;
-    padding-block:calc(72px + 2.6svh) 4svh;
+    padding-block:calc(72px + calc(2.6 * var(--page-unit,1svh))) calc(4 * var(--page-unit,1svh));
     scroll-margin:0;
   }
   #menu .menu-layout { align-items:center; grid-template-columns:37% minmax(0,1fr); gap:5% }
   #menu .menu-photo {
-    width:min(100%,65svh); margin:0 auto 3svh;
+    width:min(100%,calc(65 * var(--page-unit,1svh))); margin:0 auto calc(3 * var(--page-unit,1svh));
     align-self:center; padding:0; position:relative; top:auto;
   }
   #menu .blend:not(.selected) img { animation:none }
   #menu .list { min-width:0 }
-  #menu .list h2 { font-size:clamp(2.6rem,min(4.6vw,8.2svh),6.2rem) }
+  #menu .list h2 { font-size:clamp(2.6rem,min(4.6vw,calc(8.2 * var(--page-unit,1svh))),6.2rem) }
   #menu .tabs {
     --pad:.75em;
     justify-content:space-between; align-items:center; isolation:isolate; overflow:visible;
-    margin:1svh 0 1.65svh; padding:0; gap:0;
-    font-size:clamp(.97rem,min(1.34vw,2.7svh),1.7rem); mask:none
+    margin:calc(1 * var(--page-unit,1svh)) 0 calc(1.65 * var(--page-unit,1svh)); padding:0; gap:0;
+    font-size:clamp(.97rem,min(1.34vw,calc(2.7 * var(--page-unit,1svh))),1.7rem); mask:none
   }
   #menu .tabs a {
     flex:none; position:relative; justify-items:center; font-family:var(--title); font-size:1em;
@@ -58,48 +58,46 @@
     scroll-margin-top:var(--panel-start,0px)
   }
   .js #menu .mgroup[hidden] { display:block!important; visibility:hidden; pointer-events:none }
-  #menu .mt { font-size:clamp(1rem,min(1.34vw,2.64svh),1.7rem) }
-  #menu .mt th,#menu .mt td { padding-block:min(.44em,1.05svh) }
+  #menu .mt { font-size:clamp(1rem,min(1.34vw,calc(2.64 * var(--page-unit,1svh))),1.7rem) }
+  #menu .mt th,#menu .mt td { padding-block:min(.44em,calc(1.05 * var(--page-unit,1svh))) }
   #menu .mt small { margin-top:.08em; font-size:max(.77em,.875rem) }
   #menu .mt--c1 th:first-child { width:82% }
-  #menu #m-holodnye .mt th,#menu #m-holodnye .mt td { padding-block:min(.29em,.67svh) }
+  #menu #m-holodnye .mt th,#menu #m-holodnye .mt td { padding-block:min(.29em,calc(.67 * var(--page-unit,1svh))) }
   #menu .mt tbody tr:hover { background:none }
   #menu .mt tbody th,#menu .mt tbody td { transition:color .2s }
   #menu .mt tbody tr:hover th { padding-left:0 }
   #menu .mt tbody tr:hover td:last-child:not([colspan]) { padding-right:0 }
   #menu .mt tbody tr:hover :is(th,td) { color:#873005 }
-  #menu .note { margin-top:1.55svh; font-size:clamp(.94rem,min(1.14vw,2svh),1.35rem) }
+  #menu .note { margin-top:calc(1.55 * var(--page-unit,1svh)); font-size:clamp(.94rem,min(1.14vw,calc(2 * var(--page-unit,1svh))),1.35rem) }
   @media (min-width:971px) and (max-width:1220px) {
     #menu .menu-layout { grid-template-columns:32% minmax(0,1fr); gap:5% }
     #menu .tabs { --pad:.65em }
   }
   @media (max-width:970px) {
     #menu .menu-layout { display:block; position:relative }
-    #menu .menu-photo { position:absolute; margin:0; top:0; right:1.5%; width:min(18.5vw,14svh) }
-    #menu .list h2 { font-size:clamp(2rem,min(10vw,6.65svh),4.6rem); min-height:min(20vw,14svh); display:flex; align-items:center }
-    #menu .tabs { flex-wrap:wrap; margin:1.45svh 0 2svh; font-size:clamp(1rem,2.55vw,1.25rem) }
-    #menu .mt { font-size:clamp(1rem,min(4.4vw,2.45svh),1.4rem) }
-    #menu .mt th,#menu .mt td { padding-block:min(.58em,1.32svh) }
-    #menu #m-holodnye .mt th,#menu #m-holodnye .mt td { padding-block:min(.27em,.56svh) }
+    #menu .menu-photo { position:absolute; margin:0; top:0; right:1.5%; width:min(18.5vw,calc(14 * var(--page-unit,1svh))) }
+    #menu .list h2 { font-size:clamp(2rem,min(10vw,calc(6.65 * var(--page-unit,1svh))),4.6rem); min-height:min(20vw,calc(14 * var(--page-unit,1svh))); display:flex; align-items:center }
+    #menu .tabs { flex-wrap:wrap; margin:calc(1.45 * var(--page-unit,1svh)) 0 calc(2 * var(--page-unit,1svh)); font-size:clamp(1rem,2.55vw,1.25rem) }
+    #menu .mt { font-size:clamp(1rem,min(4.4vw,calc(2.45 * var(--page-unit,1svh))),1.4rem) }
+    #menu .mt th,#menu .mt td { padding-block:min(.58em,calc(1.32 * var(--page-unit,1svh))) }
+    #menu #m-holodnye .mt th,#menu #m-holodnye .mt td { padding-block:min(.27em,calc(.56 * var(--page-unit,1svh))) }
   }
   @media (max-width:620px) {
-    .js #menu { padding-block:calc(clamp(58px,8.35svh,85px) + 2svh) 3.4svh }
+    .js #menu { padding-block:calc(clamp(58px,calc(8.35 * var(--page-unit,1svh)),85px) + calc(2 * var(--page-unit,1svh))) calc(3.4 * var(--page-unit,1svh)) }
     #menu .tabs { --pad:0; justify-content:center; row-gap:.23em; font-size:clamp(.955rem,4.2vw,1.23rem) }
     #menu .tabs a { flex-basis:32%; padding-block:.42em .55em }
-    #menu .mt th,#menu .mt td { padding-block:min(.52em,1.12svh) }
+    #menu .mt th,#menu .mt td { padding-block:min(.52em,calc(1.12 * var(--page-unit,1svh))) }
     #menu .mt thead th { font-size:max(.78em,.83rem) }
     #menu .mt--c1 th:first-child { width:80% }
     #menu .mt--c3 th:first-child { width:44% }
     #menu .note { font-size:.94rem }
   }
-  @media (max-height:700px) {
-    .js #menu { padding-block:calc(60px + 1.95svh) 2.4svh }
-    #menu .tabs { margin:.75svh 0 1.35svh }
-    #menu .list h2 { font-size:min(10vw,7.3svh) }
-    #menu .mt th,#menu .mt td { padding-block:.82svh }
-    #menu #m-holodnye .mt th,#menu #m-holodnye .mt td { padding-block:.39svh }
-    #menu .note { margin-top:1svh }
-  }
+    .compact-height #menu { padding-block:calc(60px + calc(1.95 * var(--page-unit,1svh))) calc(2.4 * var(--page-unit,1svh)) }
+    .compact-height #menu .tabs { margin:calc(.75 * var(--page-unit,1svh)) 0 calc(1.35 * var(--page-unit,1svh)) }
+    .compact-height #menu .list h2 { font-size:min(10vw,calc(7.3 * var(--page-unit,1svh))) }
+    .compact-height #menu .mt th,.compact-height #menu .mt td { padding-block:calc(.82 * var(--page-unit,1svh)) }
+    .compact-height #menu #m-holodnye .mt th,.compact-height #menu #m-holodnye .mt td { padding-block:calc(.39 * var(--page-unit,1svh)) }
+    .compact-height #menu .note { margin-top:calc(1 * var(--page-unit,1svh)) }
   @media (max-width:365px) {
     #menu .tabs { font-size:.9rem }
     #menu .mt--c3 th:first-child { width:40% }

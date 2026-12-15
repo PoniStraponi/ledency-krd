@@ -7,9 +7,13 @@
 <meta name="description" content="Капучино с густой пенкой, слоистый круассан и нежный чизкейк. Заглядывайте в «Леденцы» каждый день с 8:00 до 20:00. Внутри — меню, цены и доставка.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 
+<link rel="preload" href="img/decor/cup.webp" as="image" fetchpriority="high">
 <link rel="preload" href="img/brand/ganache-word.webp" as="image">
 <link rel="preload" href="img/brand/ganache-tag.webp" as="image">
 <link rel="preload" href="img/brand/ganache-flow.webp?v=2" as="image">
+<link rel="preload" href="img/decor/splash-sm.webp" as="image" media="(max-width:560px)">
+<link rel="preload" href="img/decor/milk-sm.webp" as="image" media="(max-width:560px)">
+<link rel="preload" as="image" imagesrcset="img/decor/croissant-sm.webp 520w, img/decor/croissant.webp 1100w" imagesizes="(max-width:760px) 44vw, 28vw" fetchpriority="high">
 <link rel="canonical" href="https://ledency-krd.justawfff.chatgpt.site/">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#fbb69a">
@@ -20,7 +24,8 @@
 <meta property="og:title" content="Леденцы — за кофе и ещё одним круассаном">
 <meta property="og:description" content="Один к капучино, второй — по дороге домой. Ждём вас на Кожевенной, 58 в Краснодаре каждый день с 8:00 до 20:00.">
 <meta property="og:url" content="https://ledency-krd.justawfff.chatgpt.site/">
-<meta property="og:image" content="https://ledency-krd.justawfff.chatgpt.site/og.jpg?v=10">
+<meta property="og:image" content="https://ledency-krd.justawfff.chatgpt.site/ledency-1940912e.jpg">
+<meta property="og:image:secure_url" content="https://ledency-krd.justawfff.chatgpt.site/ledency-1940912e.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,7 +33,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Леденцы — за кофе и ещё одним круассаном">
 <meta name="twitter:description" content="Один к капучино, второй — по дороге домой. Ждём вас на Кожевенной, 58 в Краснодаре каждый день с 8:00 до 20:00.">
-<meta name="twitter:image" content="https://ledency-krd.justawfff.chatgpt.site/og.jpg?v=10">
+<meta name="twitter:image" content="https://ledency-krd.justawfff.chatgpt.site/ledency-1940912e.jpg">
 <meta name="twitter:image:alt" content="Кофе в фирменном стаканчике «Леденцов» и румяный круассан. Краснодар, Кожевенная, 58.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -37,24 +42,24 @@
 
 <link rel="preload" href="fonts/Jost-Bold-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Jost-Bold-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=10">
 <script defer src="js/lib/gsap.min.js"></script>
 <script defer src="js/lib/ScrollTrigger.min.js"></script>
 <script defer src="js/cup.js?v=4"></script>
 <script defer src="js/filling.js?v=3"></script>
 <script defer src="js/ganache.js?v=11"></script>
 <script defer src="js/chapters.js?v=9"></script>
-<script defer src="js/main.js?v=14"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ledency-krd.justawfff.chatgpt.site/#website","url":"https://ledency-krd.justawfff.chatgpt.site/","name":"Леденцы","alternateName":"Кофейня «Леденцы»","inLanguage":"ru-RU","publisher":{"@id":"https://ledency-krd.justawfff.chatgpt.site/#cafe"}},{"@type":["CafeOrCoffeeShop","Bakery"],"@id":"https://ledency-krd.justawfff.chatgpt.site/#cafe","name":"Леденцы","alternateName":"Кофейня-кондитерская «Леденцы»","description":"В «Леденцах» на Кожевенной, 58 в Краснодаре варят кофе, пекут круассаны и готовят десерты. Можно устроиться у окна, взять с собой или заказать доставку.","url":"https://ledency-krd.justawfff.chatgpt.site/","image":["https://ledency-krd.justawfff.chatgpt.site/img/photo/room-wide-1200.jpg","https://ledency-krd.justawfff.chatgpt.site/img/photo/room-std-1200.jpg","https://ledency-krd.justawfff.chatgpt.site/img/photo/room-sq-1200.jpg","https://ledency-krd.justawfff.chatgpt.site/img/photo/door-960.jpg","https://ledency-krd.justawfff.chatgpt.site/img/photo/slice-960.jpg"],"logo":"https://ledency-krd.justawfff.chatgpt.site/icon-512.png","telephone":"+79951230037","servesCuisine":["Кофе","Десерты","Выпечка"],"currenciesAccepted":"RUB","address":{"@type":"PostalAddress","streetAddress":"Кожевенная ул., 58","addressLocality":"Краснодар","addressRegion":"Краснодарский край","postalCode":"350004","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":45.037892,"longitude":38.947096},"hasMap":"https://yandex.ru/maps/org/ledentsy/58751583687/","openingHours":"Mo-Su 08:00-20:00","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"08:00","closes":"20:00"}],"hasMenu":"https://ledency-krd.justawfff.chatgpt.site/#menu","sameAs":["https://yandex.ru/maps/org/ledentsy/58751583687/","https://2gis.ru/krasnodar/firm/70000001074559386","https://t.me/ledencykrd","https://vk.com/ledencykrd","https://instagram.com/ostapenkocake"],"menu":"https://ledency-krd.justawfff.chatgpt.site/#menu"},{"@type":"WebPage","@id":"https://ledency-krd.justawfff.chatgpt.site/#page","url":"https://ledency-krd.justawfff.chatgpt.site/","name":"Леденцы — кофейня в Краснодаре на Кожевенной, 58","description":"Капучино с густой пенкой, слоистый круассан и нежный чизкейк. Заглядывайте в «Леденцы» каждый день с 8:00 до 20:00. Внутри — меню, цены и доставка.","inLanguage":"ru-RU","isPartOf":{"@id":"https://ledency-krd.justawfff.chatgpt.site/#website"},"mainEntity":{"@id":"https://ledency-krd.justawfff.chatgpt.site/#cafe"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ledency-krd.justawfff.chatgpt.site/og.jpg?v=10","width":1200,"height":630}}]}</script>
-<link rel="stylesheet" href="css/chapters.css?v=6">
-<link rel="stylesheet" href="css/bubbles.css?v=9">
+<script defer src="js/main.js?v=17"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ledency-krd.justawfff.chatgpt.site/#website","url":"https://ledency-krd.justawfff.chatgpt.site/","name":"Леденцы","alternateName":"Кофейня «Леденцы»","inLanguage":"ru-RU","publisher":{"@id":"https://ledency-krd.justawfff.chatgpt.site/#cafe"}},{"@type":["CafeOrCoffeeShop","Bakery"],"@id":"https://ledency-krd.justawfff.chatgpt.site/#cafe","name":"Леденцы","alternateName":"Кофейня-кондитерская «Леденцы»","description":"В «Леденцах» на Кожевенной, 58 в Краснодаре варят кофе, пекут круассаны и готовят десерты. Можно выпить кофе в зале, взять с собой или заказать доставку.","url":"https://ledency-krd.justawfff.chatgpt.site/","image":["https://ledency-krd.justawfff.chatgpt.site/img/photo/room-wide-1200.jpg","https://ledency-krd.justawfff.chatgpt.site/img/photo/room-std-1200.jpg","https://ledency-krd.justawfff.chatgpt.site/img/photo/room-sq-1200.jpg","https://ledency-krd.justawfff.chatgpt.site/img/photo/door-960.jpg","https://ledency-krd.justawfff.chatgpt.site/img/photo/slice-960.jpg"],"logo":"https://ledency-krd.justawfff.chatgpt.site/icon-512.png","telephone":"+79951230037","servesCuisine":["Кофе","Десерты","Выпечка"],"currenciesAccepted":"RUB","address":{"@type":"PostalAddress","streetAddress":"Кожевенная ул., 58","addressLocality":"Краснодар","addressRegion":"Краснодарский край","postalCode":"350004","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":45.037892,"longitude":38.947096},"hasMap":"https://yandex.ru/maps/org/ledentsy/58751583687/","openingHours":"Mo-Su 08:00-20:00","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"08:00","closes":"20:00"}],"hasMenu":"https://ledency-krd.justawfff.chatgpt.site/#menu","sameAs":["https://yandex.ru/maps/org/ledentsy/58751583687/","https://2gis.ru/krasnodar/firm/70000001074559386","https://t.me/ledencykrd","https://vk.com/ledencykrd","https://instagram.com/ostapenkocake"],"menu":"https://ledency-krd.justawfff.chatgpt.site/#menu"},{"@type":"WebPage","@id":"https://ledency-krd.justawfff.chatgpt.site/#page","url":"https://ledency-krd.justawfff.chatgpt.site/","name":"Леденцы — кофейня в Краснодаре на Кожевенной, 58","description":"Капучино с густой пенкой, слоистый круассан и нежный чизкейк. Заглядывайте в «Леденцы» каждый день с 8:00 до 20:00. Внутри — меню, цены и доставка.","inLanguage":"ru-RU","isPartOf":{"@id":"https://ledency-krd.justawfff.chatgpt.site/#website"},"mainEntity":{"@id":"https://ledency-krd.justawfff.chatgpt.site/#cafe"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ledency-krd.justawfff.chatgpt.site/ledency-1940912e.jpg","width":1200,"height":630}}]}</script>
+<link rel="stylesheet" href="css/chapters.css?v=8">
+<link rel="stylesheet" href="css/bubbles.css?v=11">
 <link rel="stylesheet" href="css/about.css?v=4">
-<link rel="stylesheet" href="css/cinema.css?v=7">
-<script defer src="js/cinema.js?v=8"></script>
+<link rel="stylesheet" href="css/cinema.css?v=9">
+<script defer src="js/cinema.js?v=9"></script>
 <script defer src="js/about.js?v=2"></script>
 <link rel="stylesheet" href="css/breakfast.css?v=7">
 <link rel="stylesheet" href="css/voices.css?v=5">
-<link rel="stylesheet" href="css/menu.css?v=2">
+<link rel="stylesheet" href="css/menu.css?v=3">
 <link rel="stylesheet" href="css/visit.css?v=8">
 <script defer src="js/visit.js?v=2"></script>
 <script defer src="js/footer.js?v=4"></script>
@@ -130,8 +135,8 @@
     <div class="scene">
       <div class="stage" aria-hidden="true"><div class="shadow"></div>
       <div class="composition c0 current" data-name="Кофе и круассан">
-        <span class="layer spray"><span class="arrival"><span class="float"><img alt="" draggable="false" srcset="img/decor/splash-sm.webp 520w, img/decor/splash.webp 1100w" sizes="(max-width:760px) 90vw, 53vw" src="img/decor/splash.webp"></span></span></span>
-        <span class="layer foam"><span class="arrival"><span class="float"><img alt="" draggable="false" srcset="img/decor/milk-sm.webp 520w, img/decor/milk.webp 1100w" sizes="(max-width:760px) 90vw, 53vw" src="img/decor/milk.webp"></span></span></span>
+        <span class="layer spray"><span class="arrival"><span class="float"><picture><source media="(max-width:560px)" srcset="img/decor/splash-sm.webp"><img alt="" draggable="false" srcset="img/decor/splash-sm.webp 520w, img/decor/splash.webp 1100w" sizes="(max-width:760px) 90vw, 53vw" src="img/decor/splash.webp"></picture></span></span></span>
+        <span class="layer foam"><span class="arrival"><span class="float"><picture><source media="(max-width:560px)" srcset="img/decor/milk-sm.webp"><img alt="" draggable="false" srcset="img/decor/milk-sm.webp 520w, img/decor/milk.webp 1100w" sizes="(max-width:760px) 90vw, 53vw" src="img/decor/milk.webp"></picture></span></span></span>
         <span class="layer pastry"><span class="arrival"><span class="float"><img alt="" draggable="false" srcset="img/decor/croissant-sm.webp 520w, img/decor/croissant.webp 1100w" sizes="(max-width:760px) 44vw, 28vw" src="img/decor/croissant.webp"></span></span></span>
         <span class="layer object"><span class="arrival"><span class="float"><img draggable="false" alt="" src="img/decor/cup.webp" fetchpriority="high"><canvas width="800" height="1000"></canvas></span></span></span>
         <span class="layer bit-a"><span class="arrival"><span class="float"><img alt="" draggable="false"  src="img/decor/bean.webp"></span></span></span>
@@ -141,24 +146,24 @@
         <span class="layer bits2"><span class="arrival"><span class="float"><img alt="" draggable="false"  src="img/decor/crumbs.webp"></span></span></span>
       </div>
       <div class="composition c1" data-name="Капучино и чизкейк">
-        <span class="layer spray"><span class="arrival"><span class="float"><img alt="" draggable="false" srcset="img/decor/milk-sm.webp 520w, img/decor/milk.webp 1100w" sizes="(max-width:760px) 90vw, 53vw" src="img/decor/milk.webp"></span></span></span>
-        <span class="layer object"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" srcset="img/decor/latte-sm.webp 520w, img/decor/latte.webp 1100w" sizes="(max-width:760px) 44vw, 28vw" src="img/decor/latte.webp"></span></span></span>
-        <span class="layer pastry"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" srcset="img/decor/cheesecake-sm.webp 520w, img/decor/cheesecake.webp 1100w" sizes="(max-width:760px) 44vw, 28vw" src="img/decor/cheesecake.webp"></span></span></span>
-        <span class="layer bit-a"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" src="img/decor/currant.webp"></span></span></span>
-        <span class="layer bit-b"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" src="img/decor/currant.webp"></span></span></span>
-        <span class="layer bit-c"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" src="img/decor/currant.webp"></span></span></span>
+        <span class="layer spray"><span class="arrival"><span class="float"><picture><source media="(max-width:560px)" srcset="img/decor/milk-sm.webp"><img alt="" draggable="false" srcset="img/decor/milk-sm.webp 520w, img/decor/milk.webp 1100w" sizes="(max-width:760px) 90vw, 53vw" src="img/decor/milk.webp"></picture></span></span></span>
+        <span class="layer object"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-srcset="img/decor/latte-sm.webp 520w, img/decor/latte.webp 1100w" sizes="(max-width:760px) 44vw, 28vw" data-src="img/decor/latte.webp"></span></span></span>
+        <span class="layer pastry"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-srcset="img/decor/cheesecake-sm.webp 520w, img/decor/cheesecake.webp 1100w" sizes="(max-width:760px) 44vw, 28vw" data-src="img/decor/cheesecake.webp"></span></span></span>
+        <span class="layer bit-a"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-src="img/decor/currant.webp"></span></span></span>
+        <span class="layer bit-b"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-src="img/decor/currant.webp"></span></span></span>
+        <span class="layer bit-c"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-src="img/decor/currant.webp"></span></span></span>
         <span class="layer bits"><span class="arrival"><span class="float"><img alt="" draggable="false"  src="img/decor/bean-2.webp"></span></span></span>
         <span class="layer bits2"><span class="arrival"><span class="float"><img alt="" draggable="false"  src="img/decor/crumbs.webp"></span></span></span>
       </div>
       <div class="composition c2" data-name="Матча и зефир">
-        <span class="layer spray"><span class="arrival"><span class="float"><img alt="" draggable="false" srcset="img/decor/milk-sm.webp 520w, img/decor/milk.webp 1100w" sizes="(max-width:760px) 90vw, 53vw" src="img/decor/milk.webp"></span></span></span>
-        <span class="layer pastry"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" srcset="img/decor/zefir-sm.webp 520w, img/decor/zefir.webp 1100w" sizes="(max-width:760px) 44vw, 28vw" src="img/decor/zefir.webp"></span></span></span>
-        <span class="layer object"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" srcset="img/decor/matcha-sm.webp 520w, img/decor/matcha.webp 1100w" sizes="(max-width:760px) 44vw, 28vw" src="img/decor/matcha.webp"></span></span></span>
-        <span class="layer bit-a"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" src="img/decor/currant.webp"></span></span></span>
-        <span class="layer bit-b"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" src="img/decor/currant.webp"></span></span></span>
-        <span class="layer bit-c"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" src="img/decor/currant.webp"></span></span></span>
-        <span class="layer bits"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" src="img/decor/currant.webp"></span></span></span>
-        <span class="layer bits2"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" src="img/decor/currant.webp"></span></span></span>
+        <span class="layer spray"><span class="arrival"><span class="float"><picture><source media="(max-width:560px)" srcset="img/decor/milk-sm.webp"><img alt="" draggable="false" srcset="img/decor/milk-sm.webp 520w, img/decor/milk.webp 1100w" sizes="(max-width:760px) 90vw, 53vw" src="img/decor/milk.webp"></picture></span></span></span>
+        <span class="layer pastry"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-srcset="img/decor/zefir-sm.webp 520w, img/decor/zefir.webp 1100w" sizes="(max-width:760px) 44vw, 28vw" data-src="img/decor/zefir.webp"></span></span></span>
+        <span class="layer object"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-srcset="img/decor/matcha-sm.webp 520w, img/decor/matcha.webp 1100w" sizes="(max-width:760px) 44vw, 28vw" data-src="img/decor/matcha.webp"></span></span></span>
+        <span class="layer bit-a"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-src="img/decor/currant.webp"></span></span></span>
+        <span class="layer bit-b"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-src="img/decor/currant.webp"></span></span></span>
+        <span class="layer bit-c"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-src="img/decor/currant.webp"></span></span></span>
+        <span class="layer bits"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-src="img/decor/currant.webp"></span></span></span>
+        <span class="layer bits2"><span class="arrival"><span class="float"><img alt="" draggable="false" fetchpriority="low" data-src="img/decor/currant.webp"></span></span></span>
       </div>
     </div>
     </div>
@@ -178,7 +183,7 @@
     <img class="stamp" src="img/brand/sticker-burnt.svg" width="200" height="200" alt="" loading="lazy">
   </div>
 <div class="story">
-<button class="pendant only-js" aria-label="Приглушить свет" aria-pressed="false" title="Приглушить свет"><span class="swing"><span></span><img src="img/decor/pendant.svg" width="240" height="284" alt="" loading="lazy"></span></button><div class="motes" aria-hidden="true"><i style="left:22%;top:12%;animation-delay:-0s"></i><i style="left:51%;top:35%;animation-delay:-1.35s"></i><i style="left:80%;top:58%;animation-delay:-2.7s"></i><i style="left:33%;top:33%;animation-delay:-4.050000000000001s"></i><i style="left:62%;top:56%;animation-delay:-5.4s"></i><i style="left:91%;top:31%;animation-delay:-6.75s"></i><i style="left:44%;top:54%;animation-delay:-8.100000000000001s"></i><i style="left:73%;top:29%;animation-delay:-9.450000000000001s"></i><i style="left:26%;top:52%;animation-delay:-10.8s"></i><i style="left:55%;top:27%;animation-delay:-12.15s"></i><i style="left:84%;top:50%;animation-delay:-13.5s"></i><i style="left:37%;top:25%;animation-delay:-14.850000000000001s"></i><i style="left:66%;top:48%;animation-delay:-16.200000000000003s"></i></div><svg aria-hidden="true" class="gleam glint-d" viewBox="0 0 24 24"><use href="#spark"/></svg><h2><span>За кофе<img class="story-cup" alt="" draggable="false" loading="lazy" src="img/decor/cappuccino.webp" width="572" height="475"></span> <span>на Кожевенную</span></h2><p>Пока мы варим два капучино, занимайте столик у окна. Круассан разломить надвое легко. А вот поровну — уже сложнее.</p><a class="button" href="#visit"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><use href="#pin"/></svg>Как добраться</a></div>
+<button class="pendant only-js" aria-label="Приглушить свет" aria-pressed="false" title="Приглушить свет"><span class="swing"><span></span><img src="img/decor/pendant.svg" width="240" height="284" alt="" loading="lazy"></span></button><div class="motes" aria-hidden="true"><i style="left:22%;top:12%;animation-delay:-0s"></i><i style="left:51%;top:35%;animation-delay:-1.35s"></i><i style="left:80%;top:58%;animation-delay:-2.7s"></i><i style="left:33%;top:33%;animation-delay:-4.050000000000001s"></i><i style="left:62%;top:56%;animation-delay:-5.4s"></i><i style="left:91%;top:31%;animation-delay:-6.75s"></i><i style="left:44%;top:54%;animation-delay:-8.100000000000001s"></i><i style="left:73%;top:29%;animation-delay:-9.450000000000001s"></i><i style="left:26%;top:52%;animation-delay:-10.8s"></i><i style="left:55%;top:27%;animation-delay:-12.15s"></i><i style="left:84%;top:50%;animation-delay:-13.5s"></i><i style="left:37%;top:25%;animation-delay:-14.850000000000001s"></i><i style="left:66%;top:48%;animation-delay:-16.200000000000003s"></i></div><svg aria-hidden="true" class="gleam glint-d" viewBox="0 0 24 24"><use href="#spark"/></svg><h2><span>За кофе<img class="story-cup" alt="" draggable="false" loading="lazy" src="img/decor/cappuccino.webp" width="572" height="475"></span> <span>на Кожевенную</span></h2><p>Пока мы варим два капучино, занимайте столик. Круассан разломить надвое легко. А вот поровну — уже сложнее.</p><a class="button" href="#visit"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><use href="#pin"/></svg>Как добраться</a></div>
 </section>
 <section class="showcase section" id="vitrina">
   <div class="shelf-head wrap"><div class="sweets" aria-hidden="true">
@@ -317,8 +322,11 @@
   <button type="button" class="button more-sweets only-js" aria-expanded="false" aria-controls="treats"><span>Ещё десерты</span><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><use href="#chevron"/></svg></button>
 </section>
 <dialog class="viewer" aria-label="Фото и видео витрины">
-  <button class="close" aria-label="Закрыть просмотр"><svg aria-hidden="true" class="i " viewBox="0 0 24 24"><use href="#close"/></svg></button>
-  <figure><img alt=""><figcaption aria-live="polite"></figcaption></figure>
+  <div class="viewer-veil" aria-hidden="true"></div>
+  <div class="viewer-panel">
+    <button class="close" aria-label="Закрыть просмотр"><svg aria-hidden="true" class="i " viewBox="0 0 24 24"><use href="#close"/></svg></button>
+    <figure><img alt=""><figcaption aria-live="polite"></figcaption></figure>
+  </div>
 </dialog>
 <section id="menu" class="menu section dark">
   <div class="wrap menu-layout">
@@ -464,7 +472,7 @@
       </div>
       <div class="invitation-copy">
         <h2>Кофе и десерты <em>там, где вы</em></h2>
-        <p>В кофейне у окна, с собой на прогулку или <a class="text-link delivery" href="https://eda.yandex.ru/krasnodar/r/ledency" target="_blank" rel="noopener">с доставкой</a> прямо к дивану.<br> Каждый день <strong>с 8:00 до 20:00.</strong></p>
+        <p>У нас в кофейне, с собой на прогулку или <a class="text-link delivery" href="https://eda.yandex.ru/restaurant/ledency" target="_blank" rel="noopener">с доставкой</a> прямо к дивану.<br> Каждый день <strong>с 8:00 до 20:00.</strong></p>
       </div>
     </div>
   </div>
@@ -476,7 +484,7 @@
       <details name="way"><summary><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M5 8h14l-2 13H7L5 8Zm-1 0V5h16v3H4ZM7 5l1-3h8l1 3M6 12h12m-11 5h10"/></svg>С собой</summary><p>Кофе — в стаканчик, круассан — в пакет. Если прогулка долгая, спросите про сэндвичи и салаты. Они тоже бывают на витрине.</p></details>
       <details name="way"><summary><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M12 2C8 2 3 6 2 11Q4 14 7 11Q9.5 14 12 11Q14.5 14 17 11Q20 14 22 11Q18 2 12 2ZM12 11V22M8 22H16M12 2Q8 4 7 11M12 2Q16 4 17 11"/></svg>На веранде</summary><p>В тёплые дни ставим у входа столики. Есть места под навесом, так что ни солнце, ни летний дождик в чашку не попадут.</p></details>
       <details name="way"><summary><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M12 11c-2.8 0-4.4 2.4-6.5 5.2-2.4 3.2.1 6 3.1 4.7a9 9 0 0 1 6.8 0c3 1.3 5.5-1.5 3.1-4.7C16.4 13.4 14.8 11 12 11ZM5.9 10Q5 6 2.7 7.3T2.1 12T5.9 10ZM18.1 10Q19 6 21.3 7.3T21.9 12T18.1 10ZM10.6 5Q10 1.5 8 2T6.6 6T9 8.5T10.6 5ZM13.4 5Q14 1.5 16 2T17.4 6T15 8.5T13.4 5Z"/></svg>С собакой</summary><p>Если на прогулке кто-то из вас учуял круассаны, заходите оба. Собакам у нас рады.</p></details>
-      <details name="way"><summary><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M3 16V4H15V16H9M15 7H19L22 12V16H21M15 16H16M4 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M16 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M15 12H22M1 8H8M1 11H6"/></svg>С доставкой</summary><p>Из-под пледа даже до кухни далековато. А кофе и десерты приедут прямо к двери. <a class="text-link delivery" href="https://eda.yandex.ru/krasnodar/r/ledency" target="_blank" rel="noopener">Заказать в Яндекс Еде</a></p></details>
+      <details name="way"><summary><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M3 16V4H15V16H9M15 7H19L22 12V16H21M15 16H16M4 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M16 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M15 12H22M1 8H8M1 11H6"/></svg>С доставкой</summary><p>Из-под пледа даже до кухни далековато. А кофе и десерты приедут прямо к двери. <a class="text-link delivery" href="https://eda.yandex.ru/restaurant/ledency" target="_blank" rel="noopener">Заказать в Яндекс Еде</a></p></details>
       <details name="way" open><summary><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M3 21V12Q3 10 5 10H19Q21 10 21 12V21ZM2 21H22M3 14Q6 18 9 14Q12 18 15 14Q18 18 21 14M12 10V7M12 7Q8 6 12 1Q16 6 12 7ZM6 10V7M18 10V7"/></svg>На праздник</summary><p>Один большой торт на всех или каждому по пирожному? <a class="text-link" href="tel:+79951230037">Позвоните</a> и расскажите, когда праздник и сколько будет гостей. Вместе выберем начинку и размер.</p></details>
     </div>
     <div class="ways-photo" aria-hidden="true"><div class="paper paper-back"></div><div class="paper paper-mid"></div><div class="garnish">
