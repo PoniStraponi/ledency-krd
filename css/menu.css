@@ -1,0 +1,110 @@
+/* Одно полотно на все пять категорий. Размеры задаёт самая длинная таблица. */
+@media screen {
+  .js #menu {
+    min-height:100vh; min-height:100dvh;
+    display:grid; align-items:center;
+    padding-block:calc(72px + 2.6svh) 4svh;
+    scroll-margin:0;
+  }
+  #menu .menu-layout { align-items:center; grid-template-columns:37% minmax(0,1fr); gap:5% }
+  #menu .menu-photo {
+    width:min(100%,65svh); margin:0 auto 3svh;
+    align-self:center; padding:0; position:relative; top:auto;
+  }
+  #menu .blend:not(.selected) img { animation:none }
+  #menu .list { min-width:0 }
+  #menu .list h2 { font-size:clamp(2.6rem,min(4.6vw,8.2svh),6.2rem) }
+  #menu .tabs {
+    --pad:.75em;
+    justify-content:space-between; align-items:center; isolation:isolate; overflow:visible;
+    margin:1svh 0 1.65svh; padding:0; gap:0;
+    font-size:clamp(.97rem,min(1.34vw,2.7svh),1.7rem); mask:none
+  }
+  #menu .tabs a {
+    flex:none; position:relative; justify-items:center; font-family:var(--title); font-size:1em;
+    padding:.48em var(--pad) .55em; border:0; border-radius:99em; color:var(--ink);
+    box-shadow:none; outline:none; background:none; -webkit-tap-highlight-color:transparent
+  }
+  #menu .tabs a[aria-selected="true"] { color:var(--ink) }
+  #menu .tabs a:focus-visible,
+  #menu .tabs:has(a:focus-visible) .tab-ink .current {
+    outline:none; text-decoration:underline; text-underline-offset:.18em; text-decoration-thickness:.09em
+  }
+  #menu .mgroup:focus-visible { outline:none }
+  #menu .mgroup:focus-visible thead th { color:#8d390f }
+  #menu .tab-bar {
+    position:absolute; inset:0; width:100%; height:100%; border-radius:0; background:none;
+    pointer-events:none; user-select:none; z-index:2; overflow:visible
+  }
+  #menu .tab-bar svg,#menu .tab-ink {
+    position:absolute; inset:0; width:100%; height:100%; overflow:visible
+  }
+  #menu .tab-ink {
+    clip-path:url(#menu-cocoa-cut); font-family:var(--title); color:var(--paper);
+    text-transform:lowercase; white-space:nowrap
+  }
+  #menu .tab-ink span {
+    position:absolute; display:grid; place-items:center; padding-block:.48em .55em
+  }
+  @media (max-width:620px) {
+    #menu .tab-ink span { padding-top:.42em }
+  }
+  @media (hover:hover) {
+    #menu .tabs a[aria-selected=false]:hover { color:#893808 }
+  }
+  .js #menu .prices { display:grid; align-items:stretch }
+  .js #menu .mgroup {
+    grid-area:1/1; margin:0; min-width:0;
+    scroll-margin-top:var(--panel-start,0px)
+  }
+  .js #menu .mgroup[hidden] { display:block!important; visibility:hidden; pointer-events:none }
+  #menu .mt { font-size:clamp(1rem,min(1.34vw,2.64svh),1.7rem) }
+  #menu .mt th,#menu .mt td { padding-block:min(.44em,1.05svh) }
+  #menu .mt small { margin-top:.08em; font-size:max(.77em,.875rem) }
+  #menu .mt--c1 th:first-child { width:82% }
+  #menu #m-holodnye .mt th,#menu #m-holodnye .mt td { padding-block:min(.29em,.67svh) }
+  #menu .mt tbody tr:hover { background:none }
+  #menu .mt tbody th,#menu .mt tbody td { transition:color .2s }
+  #menu .mt tbody tr:hover th { padding-left:0 }
+  #menu .mt tbody tr:hover td:last-child:not([colspan]) { padding-right:0 }
+  #menu .mt tbody tr:hover :is(th,td) { color:#873005 }
+  #menu .note { margin-top:1.55svh; font-size:clamp(.94rem,min(1.14vw,2svh),1.35rem) }
+  @media (min-width:971px) and (max-width:1220px) {
+    #menu .menu-layout { grid-template-columns:32% minmax(0,1fr); gap:5% }
+    #menu .tabs { --pad:.65em }
+  }
+  @media (max-width:970px) {
+    #menu .menu-layout { display:block; position:relative }
+    #menu .menu-photo { position:absolute; margin:0; top:0; right:1.5%; width:min(18.5vw,14svh) }
+    #menu .list h2 { font-size:clamp(2rem,min(10vw,6.65svh),4.6rem); min-height:min(20vw,14svh); display:flex; align-items:center }
+    #menu .tabs { flex-wrap:wrap; margin:1.45svh 0 2svh; font-size:clamp(1rem,2.55vw,1.25rem) }
+    #menu .mt { font-size:clamp(1rem,min(4.4vw,2.45svh),1.4rem) }
+    #menu .mt th,#menu .mt td { padding-block:min(.58em,1.32svh) }
+    #menu #m-holodnye .mt th,#menu #m-holodnye .mt td { padding-block:min(.27em,.56svh) }
+  }
+  @media (max-width:620px) {
+    .js #menu { padding-block:calc(clamp(58px,8.35svh,85px) + 2svh) 3.4svh }
+    #menu .tabs { --pad:0; justify-content:center; row-gap:.23em; font-size:clamp(.955rem,4.2vw,1.23rem) }
+    #menu .tabs a { flex-basis:32%; padding-block:.42em .55em }
+    #menu .mt th,#menu .mt td { padding-block:min(.52em,1.12svh) }
+    #menu .mt thead th { font-size:max(.78em,.83rem) }
+    #menu .mt--c1 th:first-child { width:80% }
+    #menu .mt--c3 th:first-child { width:44% }
+    #menu .note { font-size:.94rem }
+  }
+  @media (max-height:700px) {
+    .js #menu { padding-block:calc(60px + 1.95svh) 2.4svh }
+    #menu .tabs { margin:.75svh 0 1.35svh }
+    #menu .list h2 { font-size:min(10vw,7.3svh) }
+    #menu .mt th,#menu .mt td { padding-block:.82svh }
+    #menu #m-holodnye .mt th,#menu #m-holodnye .mt td { padding-block:.39svh }
+    #menu .note { margin-top:1svh }
+  }
+  @media (max-width:365px) {
+    #menu .tabs { font-size:.9rem }
+    #menu .mt--c3 th:first-child { width:40% }
+    #menu .mt--c3 td:not([colspan]) { width:20% }
+    #menu .mt small { font-size:.8rem }
+    #menu .mt thead th { font-size:.8rem }
+  }
+}

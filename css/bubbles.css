@@ -1,0 +1,166 @@
+/* Объёмная витрина. Под скруглёнными масками остаются настоящие фото и видео. */
+@media screen {
+  .section.showcase {
+    background:radial-gradient(ellipse at 50% 62%,#ffe4d1aa,transparent 58%),var(--paper);
+    display:flex; flex-direction:column; justify-content:center; min-height:100dvh;
+    padding-block:calc(72px + 1.65svh) 2.8svh;
+    position:relative; isolation:isolate;
+  }
+  .showcase .shelf-head { margin:0 auto; position:relative; display:block; padding:0 }
+  .showcase .shelf-head h2 { font-size:clamp(3rem,min(5.8vw,8.5svh),7.3rem) }
+  .showcase .shelf-head p { margin:.26em auto 0; max-width:35em; font-size:clamp(1rem,min(1.47vw,2.4svh),1.58rem) }
+  .showcase .shelf-head p span { display:block }
+  .shelf-head .sweets { inset:0; width:min(100%,145svh); margin:auto }
+  .shelf-head .sweets .piece:first-child { width:8.6%; left:20%; top:43% }
+  .shelf-head .sweets .piece:nth-child(2) { width:7.8%; left:80%; top:42% }
+  .shelf-head .sweets .piece:nth-child(3) { left:26%; top:53%; width:2.8% }
+  .shelf-head .sweets .piece:nth-child(4) { left:74%; top:22%; width:4% }
+  .shelf-head .sweets .piece:nth-child(n+5) { display:none }
+  .bubbles { position:relative; max-width:1920px; width:min(100%,calc(169svh - 170px)); margin:0 auto }
+  .bubbles { container-type:inline-size }
+  .bubbles .shelf { position:relative; margin:0; overflow:visible; scroll-snap-type:none; cursor:default; overflow-anchor:none }
+  .bubbles .rail { position:relative; display:block; padding:0; width:100%; height:41cqw }
+  .bubbles .shelf.open .rail,.no-js .bubbles .rail { height:79cqw }
+  .bubbles .rail li { position:absolute; width:var(--d); aspect-ratio:1; top:var(--y); left:var(--x); translate:-50% -50%; margin:0; container-type:inline-size }
+  .js .bubbles .shelf:not(.open) li:nth-child(n+8) { display:none }
+  .bubbles .rail li:nth-child(1) { --x:29.5%; --y:30.5cqw; --d:12.4% }
+  .bubbles .rail li:nth-child(2) { --x:26.7%; --y:14.7cqw; --d:16.6% }
+  .bubbles .rail li:nth-child(3) { --x:50%; --y:20cqw; --d:29.8% }
+  .bubbles .rail li:nth-child(4) { --x:73.3%; --y:25.3cqw; --d:16.6% }
+  .bubbles .rail li:nth-child(5) { --x:70.5%; --y:9.5cqw; --d:12.4% }
+  .bubbles .rail li:nth-child(6) { --x:88.7%; --y:15.5cqw; --d:19.6% }
+  .bubbles .rail li:nth-child(7) { --x:11.3%; --y:24.5cqw; --d:19.6% }
+  .bubbles .rail li:nth-child(8) { --x:9%; --y:45cqw; --d:16% }
+  .bubbles .rail li:nth-child(9) { --x:25.3%; --y:46.6cqw; --d:15.2% }
+  .bubbles .rail li:nth-child(10) { --x:42.8%; --y:48cqw; --d:18.3% }
+  .bubbles .rail li:nth-child(11) { --x:59.55%; --y:45.55cqw; --d:13.4% }
+  .bubbles .rail li:nth-child(12) { --x:75.3%; --y:46.5cqw; --d:16.3% }
+  .bubbles .rail li:nth-child(13) { --x:91%; --y:39cqw; --d:13.4% }
+  .bubbles .rail li:nth-child(14) { --x:10.6%; --y:64.7cqw; --d:19% }
+  .bubbles .rail li:nth-child(15) { --x:27.9%; --y:63.4cqw; --d:14% }
+  .bubbles .rail li:nth-child(16) { --x:43%; --y:67cqw; --d:15% }
+  .bubbles .rail li:nth-child(17) { --x:60.75%; --y:62.85cqw; --d:19.5% }
+  .bubbles .rail li:nth-child(18) { --x:78.3%; --y:64.2cqw; --d:14% }
+  .bubbles .rail li:nth-child(19) { --x:92.3%; --y:56.2cqw; --d:13% }
+  .bubbles .dessert,.bubbles .frame { width:100%; aspect-ratio:1; border-radius:50%; position:relative; pointer-events:auto }
+  .bubbles .frame { background:#f0b391; box-shadow:0 .45vw .66vw -.3vw #85442638,0 1.65vw 2.15vw -1vw #6a300e40; transition:transform .49s var(--ease),box-shadow .45s }
+  .bubbles .frame:before,.bubbles .frame:after { content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:1 }
+  .bubbles .frame:before {
+    background:radial-gradient(circle at 50% 49%,transparent 55%,#300d0428 65%,#ffe8c969 69%,#fff5eeac 70%,transparent 71%);
+    box-shadow:inset 0 .11vw .24vw #ffffffe8,inset .18vw .3vw .54vw #ffebce80,inset -.22vw -.54vw 1.15vw #60220340 }
+  .bubbles .frame:after {
+    background:radial-gradient(ellipse 14% 3.4% at 50% 5%,#fffdf2e8 0%,#fff6dc7d 52%,transparent 90%),
+      radial-gradient(ellipse 2.3% 1.45% at 34% 8.5%,#fff9debd 40%,transparent 90%),
+      radial-gradient(ellipse 39% 19% at 48% 3%,#fff2e37a,transparent 95%),
+      radial-gradient(ellipse 26% 5% at 50% 96%,#ffdec285 0%,transparent 86%);
+    transform:rotate(-34deg);transition:transform .85s var(--ease),opacity .4s; opacity:.87 }
+  .bubbles .rail li img,.bubbles .rail li video { scale:1; object-position:50% 50%; display:block }
+  .bubbles .rail .sweet-0 img { scale:1.19; object-position:50% 65% }
+  .bubbles .rail .sweet-16 img { scale:1.18; object-position:50% 42%; transform-origin:50% 40% }
+  .bubbles .rail .sweet-15 video { object-position:50% 76% }
+  .bubbles .rail .sweet-13 video { object-position:50% 22% }
+  .bubbles .rail .sweet-1 video { object-position:50% 44% }
+  .bubbles .zoom { display:none }
+  .bubbles .dessert>span { position:absolute; inset:auto 0 15%; z-index:2; width:fit-content; max-width:90%; margin:auto; opacity:0;
+    background:#2b100adf; color:var(--cream); padding:.36em .74em; border-radius:2em; font-size:clamp(.85rem,7.8cqw,1.56rem);
+    transform:translateY(.45em); transition:opacity .25s,transform .33s var(--ease);pointer-events:none }
+  .bubbles .dessert:has(video)>span { inset:auto 0 42% }
+  .bubbles .rail li .video-toggle { position:absolute; inset:auto 50% min(7%,calc(50% - 52px)) auto; margin:0;
+    translate:50% 0; color:var(--cream); width:clamp(44px,17%,58px); height:auto; z-index:3; border:0;
+    background:#301507ce; transition:background .25s,opacity .25s }
+  .bubbles .rail li .video-toggle:hover { background:#2c160bf5 }
+  .bubbles .video-toggle .i { width:80%; height:80% }
+  .bubbles .dessert:focus-visible { outline:3px solid var(--ink);outline-offset:6px }
+  .bubbles .dessert:focus-visible span { opacity:1; transform:none }
+  .showcase .more-sweets { font-size:clamp(1rem,min(1.48vw,2.7svh),1.6rem); display:flex; background:var(--ink); color:var(--paper); width:fit-content; margin:0 auto; gap:.68em }
+  .showcase .more-sweets .i { rotate:90deg; width:1.04em; height:1.04em }
+  .showcase .more-sweets[aria-expanded=true] .i { rotate:-90deg }
+  .showcase .more-sweets:hover { color:var(--ink); background:var(--peach) }
+  .no-js .showcase .more-sweets { display:none }
+  .sugar-air { position:absolute; inset:0 0 auto; height:41cqw; pointer-events:none }
+  .sugar-air i { position:absolute; width:var(--d); aspect-ratio:1; border-radius:50%; left:var(--x); top:var(--y); transform-origin:center;
+    background:radial-gradient(ellipse 21% 9% at 49% 13%,#fffdfa 20%,#fff3dc99 69%,transparent 88%),
+      radial-gradient(ellipse 39% 13% at 49% 86%,#ffedc8a8,transparent),
+      radial-gradient(circle at 32% 26%,var(--sugar,#ffc096),var(--dark,#c95026) 67%,#ffb581 92%);
+    box-shadow:inset 1px 2px 3px #fff4e48f,0 .54vw .85vw -.28vw #5825024d;
+    rotate:-34deg }
+  .sugar-air i:nth-child(even) { --sugar:#a45227;--dark:#391308 }
+  .sugar-air i:nth-child(1) { --x:5%;--y:20%;--d:2.1% }
+  .sugar-air i:nth-child(2) { --x:8.1%;--y:14%;--d:1% }
+  .sugar-air i:nth-child(3) { --x:13%;--y:89%;--d:1.25% }
+  .sugar-air i:nth-child(4) { --x:33%;--y:78%;--d:3.5% }
+  .sugar-air i:nth-child(5) { --x:37.5%;--y:84%;--d:1.23% }
+  .sugar-air i:nth-child(6) { --x:61.5%;--y:11%;--d:1.5% }
+  .sugar-air i:nth-child(7) { --x:64%;--y:15%;--d:2.8% }
+  .sugar-air i:nth-child(8) { --x:89%;--y:76%;--d:2.4% }
+  .sugar-air i:nth-child(9) { --x:93%;--y:73%;--d:1.3% }
+  .sugar-air i:nth-child(10) { --x:83%;--y:10%;--d:1.1% }
+  .moving .showcase .bubbles.alive .rail li:not(:nth-child(3)) .frame { animation:buoy 5.2s ease-in-out infinite }
+  .moving .showcase .bubbles.alive .rail li:nth-child(even) .frame { animation-delay:-2.6s }
+  .moving .showcase .bubbles.alive .rail li:nth-child(3n) .frame { animation-duration:6.7s }
+  .moving .showcase .bubbles.alive .sugar-air i { animation:fizz 4.7s ease-in-out -1s infinite }
+  .moving .showcase .bubbles.alive .sugar-air i:nth-child(3n) { animation-duration:6.6s; animation-delay:-2.3s }
+  .moving .showcase .bubbles.alive .sugar-air i:nth-child(even) { animation-direction:reverse; animation-delay:-3.2s }
+  @keyframes buoy { 0%,100% {translate:0 -.86%} 50% {translate:0 .86%} }
+  @keyframes fizz { 0%,100% {translate:0 -16%} 50% {translate:-15% 23%} }
+}
+@media screen and (hover:hover) {
+  .moving .bubbles .rail .dessert:hover { translate:0 }
+  .moving .bubbles .dessert:hover img { transform:scale(1.085) }
+  .bubbles .rail li:not(:hover,:focus-within) .video-toggle.playing { opacity:0 }
+  .bubbles .dessert:hover .frame:after { transform:rotate(-6deg); opacity:1 }
+  .bubbles .dessert:hover span { opacity:1;transform:none }
+  .bubbles .rail li:has(.dessert:hover) { z-index:4 }
+}
+@media screen and (max-width:760px) {
+  .section.showcase { padding-block:calc(68px + 4svh) 6svh }
+  .bubbles { width:100%; margin-block:2.2svh }
+  .showcase .shelf-head h2 { font-size:10.1vw }
+  .showcase .shelf-head p { font-size:clamp(1rem,4vw,1.25rem);max-width:22em;margin-top:.7em }
+  .showcase .shelf-head .sweets { inset:0; height:15vw }
+  .shelf-head .sweets .piece:first-child { width:13%;left:6.5%;top:47% }
+  .shelf-head .sweets .piece:nth-child(2) { width:11%;left:93%;top:55% }
+  .shelf-head .sweets .piece:nth-child(3) { width:5%;left:14%;top:7% }
+  .shelf-head .sweets .piece:nth-child(4) { width:7%;left:85%;top:-4% }
+  .bubbles .rail,.bubbles .sugar-air { height:82cqw }
+  .bubbles .shelf.open .rail,.no-js .bubbles .rail { height:275cqw }
+  .js .bubbles .shelf:not(.open) li:nth-child(n+6) { display:none }
+  .bubbles .rail li:nth-child(1) { --x:13.1%; --y:56.9cqw; --d:18.5% }
+  .bubbles .rail li:nth-child(2) { --x:14.4%; --y:19.8cqw; --d:24.4% }
+  .bubbles .rail li:nth-child(3) { --x:50%; --y:40.5cqw; --d:54% }
+  .bubbles .rail li:nth-child(4) { --x:85.6%; --y:61.2cqw; --d:24.4% }
+  .bubbles .rail li:nth-child(5) { --x:86.9%; --y:24.1cqw; --d:18.5% }
+  .bubbles .rail li:nth-child(6) { --x:24%; --y:90cqw; --d:40% }
+  .bubbles .rail li:nth-child(7) { --x:57.5%; --y:87.5cqw; --d:23% }
+  .bubbles .rail li:nth-child(8) { --x:82%; --y:103.5cqw; --d:28% }
+  .bubbles .rail li:nth-child(9) { --x:16%; --y:130cqw; --d:26% }
+  .bubbles .rail li:nth-child(10) { --x:51%; --y:129.5cqw; --d:41% }
+  .bubbles .rail li:nth-child(11) { --x:84%; --y:140cqw; --d:24% }
+  .bubbles .rail li:nth-child(12) { --x:25%; --y:170cqw; --d:39% }
+  .bubbles .rail li:nth-child(13) { --x:62.5%; --y:172cqw; --d:28% }
+  .bubbles .rail li:nth-child(14) { --x:84.3%; --y:192.5cqw; --d:23% }
+  .bubbles .rail li:nth-child(15) { --x:15%; --y:210cqw; --d:25% }
+  .bubbles .rail li:nth-child(16) { --x:49.5%; --y:214cqw; --d:41% }
+  .bubbles .rail li:nth-child(17) { --x:78.5%; --y:237cqw; --d:32% }
+  .bubbles .rail li:nth-child(18) { --x:21%; --y:244.5cqw; --d:37% }
+  .bubbles .rail li:nth-child(19) { --x:51.5%; --y:254cqw; --d:24% }
+  .bubbles .rail li .video-toggle { width:44px; height:44px; padding:0; bottom:min(1%,calc(50% - 50px)); background:transparent }
+  .bubbles .rail li .video-toggle .i { width:clamp(23px,32cqw,39px); height:auto; aspect-ratio:1; padding:clamp(4px,6cqw,8px); border-radius:50%; background:#261109a6; box-sizing:border-box }
+  .bubbles .rail li .video-toggle:hover { background:transparent }
+  .bubbles .rail li .video-toggle.playing:not(:focus-visible) .i { opacity:.78 }
+  .bubbles .frame { box-shadow:0 6px 6px -4px #85442633,0 15px 20px -9px #6a300e40 }
+  .sugar-air i:nth-child(1) { --x:6%;--y:49%;--d:5.2% }
+  .sugar-air i:nth-child(2) { --x:12%;--y:56%;--d:2.7% }
+  .sugar-air i:nth-child(3) { --x:30%;--y:76%;--d:4.4% }
+  .sugar-air i:nth-child(4) { --x:36%;--y:84%;--d:2% }
+  .sugar-air i:nth-child(5) { --x:48%;--y:8%;--d:2.7% }
+  .sugar-air i:nth-child(6) { --x:64%;--y:9%;--d:3.5% }
+  .sugar-air i:nth-child(7) { --x:60%;--y:6%;--d:1.8% }
+  .sugar-air i:nth-child(8) { --x:89%;--y:42%;--d:5% }
+  .sugar-air i:nth-child(9) { --x:82%;--y:46%;--d:2.8% }
+  .sugar-air i:nth-child(10) { --x:80%;--y:16%;--d:2.1% }
+}
+@media screen and (max-width:760px) { .viewer figure { padding-bottom:0 } }
+@media (max-width:760px) { .showcase .shelf-head p span { margin-top:.4em } }
+
+.no-js .frame noscript + video { display:none }

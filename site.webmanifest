@@ -1,0 +1,15 @@
+{
+  "name": "Леденцы — кофейня в Краснодаре",
+  "short_name": "Леденцы",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#fbb69a",
+  "theme_color": "#fbb69a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
+

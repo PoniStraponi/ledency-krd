@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ledency-krd.justawfff.chatgpt.site/sitemap.xml

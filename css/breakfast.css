@@ -1,0 +1,57 @@
+/* Между контактами и подписью остаётся только объёмное фирменное слово. */
+footer.dark { overflow-x:clip; padding-top:min(1.7vw,32px) }
+footer .footer-word {
+  position:relative; padding:0; margin:0 auto clamp(6px,1vw,18px);
+  width:100%; color:var(--peach)
+}
+footer .footer-glaze { position:relative; width:100%; aspect-ratio:800/170 }
+footer .footer-glaze svg { display:block; width:100%; height:auto; overflow:visible }
+footer .footer-glaze canvas {
+  display:block; position:absolute; height:auto; max-width:none;
+  pointer-events:none; filter:drop-shadow(0 .14vw .06vw #270d0559) drop-shadow(0 .35vw .36vw #20080091)
+}
+footer .footer-glaze::after,.quiet .glaze.glazed::after { content:none }
+/* Пока декодируются формы, не показываем конечный контур раньше прямых букв.
+   Если скрипты или изображения недоступны, остаётся исходный SVG. */
+@media screen and (scripting:enabled) {
+  :is(.no-js,.moving,.subtle) #brand-title .glaze:not(.glazed) {
+    animation:logo-fallback .12s .85s both;
+  }
+  footer .will-glaze .footer-glaze:not(.glazed) {
+    color:transparent;
+  }
+}
+@keyframes logo-fallback { from { opacity:0 } to { opacity:1 } }
+.snap-letter {
+  display:block; position:absolute; z-index:2; top:0; height:87%; background:none;
+  border-radius:26%; cursor:pointer; padding:0; touch-action:manipulation
+}
+.snap-letter:focus-visible { outline:2px dashed currentColor; outline-offset:1px }
+.snap-letter:active { scale:1 }
+@media print {
+  .snap-letter { display:none }
+  footer .footer-glaze svg { opacity:1; color:var(--ink) }
+  footer .footer-glaze canvas { display:none }
+}
+
+/* Подсказка появляется, как только в логотипе стали доступны буквы. */
+footer .snap-hint { display:none }
+:is(.moving,.subtle) footer .snap-hint {
+  position:relative; z-index:1; display:flex; align-items:center; justify-content:center;
+  gap:.25em .6em; flex-wrap:wrap; margin:0 auto clamp(16px,1.9vw,36px);
+  font-size:clamp(1.05rem,1.72vw,1.86rem); text-align:center; text-wrap:balance; min-height:44px;
+  color:var(--paper); visibility:hidden; opacity:0;
+  transition:opacity .42s var(--ease)
+}
+footer .snap-hint em { font:inherit; font-family:var(--italic) }
+footer .snap-hint strong { color:var(--peach); position:relative }
+footer .snap-hint svg {
+  position:absolute; width:2.4em; left:calc(100% + .26em); top:50%;
+  fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round
+}
+footer .wrap:has(.snap-letter) .snap-hint { opacity:1; visibility:visible }
+@media (hover:hover) { footer .snap-hint:hover strong { color:var(--cream) } }
+@media (max-width:760px) {
+  :is(.moving,.subtle) footer .snap-hint { flex-direction:column; padding-top:.7em; max-width:22em }
+}
+@media print { footer .wrap .snap-hint { display:none!important } }

@@ -1,0 +1,110 @@
+/* Кофе и киноплёнка */
+#ways { padding-top:clamp(88px,5vw,110px) }
+
+.cinema-cut { display:block; width:100%; aspect-ratio:1.8; position:relative }
+.cinema-art {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transform:rotate(-3deg);
+  filter:drop-shadow(.15vw .5vw .45vw #5d260c30)
+}
+.cinema .dialogue {
+  font-size:clamp(1.45rem,3.38vw,3.95rem); text-transform:none; text-wrap:balance;
+  white-space:normal; text-align:left
+}
+.dialogue span { display:block }
+.dialogue span:last-child {
+  font-size:.67em; font-family:var(--accent); color:#a05020; max-width:24em;
+  margin-top:.44em; margin-left:1.47em; text-indent:-1.35em
+}
+.invitation-copy strong { white-space:nowrap }
+#ways .ways-layout { padding-inline:4%; grid-template-columns:49% 39%; gap:10% }
+#ways .ways-photo { width:92% }
+#ways summary { padding-block:.54em }
+#ways .choices details p { padding-bottom:.9em }
+#ways .photos {
+  background:var(--ink); --film-edge:clamp(19px,1.96vw,35px);
+  aspect-ratio:1.04; border-radius:.85vw
+}
+#ways .photos picture { inset:2.4% var(--film-edge); border-radius:.48vw }
+#ways .photos::before,#ways .photos::after {
+  content:""; position:absolute; inset:1.5% auto 1.5% 0;
+  width:var(--film-edge); z-index:2; pointer-events:none;
+  background:linear-gradient(transparent 24%,var(--paper) 24% 76%,transparent 76%) center / 48% calc(100% / 15) repeat-y
+}
+#ways .photos::after { left:auto; right:0 }
+#ways .paper-mid { background:#7b391c }
+#ways .paper { aspect-ratio:1.04 }
+@media(min-width:761px) and (max-width:970px) {
+  #ways .ways-layout { padding-inline:1% }
+  #ways .ways-photo { width:100% }
+  #ways summary { padding-block:.5em }
+}
+@media(max-width:760px) {
+  #ways { padding-top:clamp(72px,10svh,103px) }
+  .cinema-cut { width:min(83vw,440px) }
+  .cinema .dialogue { text-align:center; font-size:clamp(1.25rem,6.35vw,2.38rem) }
+  .dialogue span:last-child { margin:.6em auto 0; text-indent:0; font-size:.76em; max-width:22em }
+  #ways .ways-layout { padding-inline:0; gap:0 }
+  #ways .ways-photo { width:min(76vw,390px); margin-block:13vw 9vw }
+  #ways .photos { border-radius:2.3vw; --film-edge:clamp(15px,4.45vw,22px) }
+  #ways .photos picture { border-radius:1vw }
+  #ways .photos,#ways .paper { aspect-ratio:1.19 }
+  #ways .choices details p { padding-bottom:.85em }
+}
+/* Обе сцены занимают одну ячейку. Высоту задаёт более высокая из них. */
+.cinema { display:grid; position:relative; margin-bottom:clamp(40px,4.1vw,80px) }
+/* Сцена остаётся в поле зрения за счёт обычной прокрутки страницы. */
+.cinema-stage.hold { display:flow-root }
+.cinema-stage.hold::after { content:''; display:block; height:clamp(330px,70svh,820px) }
+.hold .cinema {
+  position:sticky;
+  top:max(88px,calc((100svh - var(--cinema-height)) * .5 + 18px))
+}
+.film-intro,.coffee-invitation {
+  grid-area:1 / 1; display:grid; grid-template-columns:38% 58%; gap:4%;
+  padding-inline:1.75%; align-items:center; min-width:0
+}
+.cinema .dialogue { font-family:var(--title) }
+.coffee-still { position:relative; width:100%; aspect-ratio:1.8; isolation:isolate; pointer-events:none }
+.coffee-still img { position:absolute; filter:drop-shadow(.4vw .75vw .55vw #66270032); user-select:none }
+.coffee-still .to-go { width:42%; left:11%; top:-9%; rotate:-13deg }
+.coffee-still .slice { width:53%; left:35%; bottom:0; rotate:10deg }
+.coffee-still .red-berry { width:7.8%; left:80%; top:13% }
+.coffee-still .topping { width:12%; left:36%; bottom:-3%; rotate:-45deg }
+.invitation-copy h2 { font-size:clamp(2rem,4.2vw,5.1rem); text-transform:none; text-wrap:balance }
+.invitation-copy em { font:inherit; font-family:var(--accent); color:#a05020; white-space:nowrap }
+.invitation-copy p { margin-top:.56em; font-size:clamp(1.07rem,1.8vw,2.1rem); text-wrap:balance; max-width:32em }
+.cinema:not(.projecting) .coffee-invitation { grid-area:2 / 1; margin-top:1.9em; display:block; text-align:center }
+.cinema:not(.projecting) .coffee-still { display:none }
+.cinema:not(.projecting) .invitation-copy p { margin-inline:auto }
+@media(max-width:760px) {
+  .cinema { margin-bottom:7vw }
+  .film-intro,.coffee-invitation { display:flex; flex-direction:column; justify-content:center; padding:0; gap:6.5vw }
+  .coffee-still { width:min(80vw,400px) }
+  .invitation-copy { text-align:center }
+  .invitation-copy h2 { font-size:clamp(1.98rem,9vw,3.55rem) }
+  .invitation-copy em { display:block }
+  .invitation-copy p { font-size:clamp(1rem,4.68vw,1.42rem); margin:.68em auto 0 }
+}
+.cinema .scene-action {
+  grid-area:2/1; display:flex; align-items:center; justify-self:start;
+  margin:.75em 0 0 42.25%; min-height:44px; padding:0 .25em; gap:.52em;
+  font-family:var(--title); font-size:clamp(1rem,1.3vw,1.42rem);
+  color:#934419; background:transparent
+}
+.cinema .scene-action::before { content:''; position:absolute; inset:0 62% 0 0; border-radius:45% }
+.cinema .scene-action::after {
+  content:''; border:solid currentColor; border-width:0 2px 2px 0; width:.5em; height:.5em;
+  rotate:45deg; translate:0 -.14em; transition:rotate .35s var(--ease)
+}
+.cinema .scene-action.replay::after { rotate:225deg; translate:0 .12em }
+.cinema .scene-action:focus-visible { outline:2px solid currentColor; border-radius:1em }
+.cinema .scene-action:hover { color:var(--ink) }
+@media(max-width:760px){
+  .cinema .scene-action { margin:.65em 0 0; justify-self:center }
+  .cinema .scene-action::before { inset:0 0 55% }
+}
+#ways summary { border-radius:1em }
+#ways summary:focus-visible { outline:none }
+#ways summary:focus-visible .i { outline:2px solid var(--bronze); outline-offset:4px; border-radius:50% }
+#ways .delivery { display:inline; color:#914016; font-family:var(--title); text-decoration:underline; text-underline-offset:.18em }
+#ways .delivery:hover { color:var(--ink) }

@@ -1,0 +1,172 @@
+/* Кожевенная и набережная */
+#visit {
+  isolation:isolate; padding-block:calc(72px + clamp(21px,4svh,64px)) clamp(21px,4svh,64px);
+  display:grid; align-items:center; min-height:100svh;
+  background:radial-gradient(ellipse at 68% 47%,#74381696,transparent 58%),var(--ink)
+}
+#visit::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:url(../img/brand/maze-transparent.svg) -9vw 0/50vw;
+  mask-image:radial-gradient(ellipse 29% 56% at 0% 3%,#000,transparent),radial-gradient(ellipse 32% 50% at 100% 14%,#000,transparent);
+  opacity:.08; pointer-events:none
+}
+#visit .location { grid-template-columns:40% 59%; gap:1%; align-items:center }
+#visit .contact { font-size:clamp(17px,min(1.58vw,3.35svh),30px); position:relative; z-index:1 }
+#visit h2 { font-size:min(7.5vw,13.2svh,142px); margin:0 0 .19em; color:var(--peach) }
+#visit .address,#visit .hours { color:var(--paper) }
+#visit .contact .i { width:1.13em; height:1.13em; color:var(--peach) }
+#visit .copy { margin-left:-.29em }
+#visit .copy .i { width:.89em; height:.89em }
+#visit .hours { margin-top:.4em }
+#visit .status { margin:.12em 0 0 2.44em; font-size:max(.75em,14px) }
+#visit .channels { margin:.75em 0 1.15em; gap:1.55em }
+#visit .channels a { gap:.47em }
+#visit .contact .button { font-size:max(.86em,17px); gap:.56em; padding-inline:1.65em; min-height:max(51px,2.95em) }
+#visit .button .i { color:currentColor; width:1.18em; height:1.18em }
+#visit .maps { gap:1.55em; margin-top:.7em; font-size:max(.71em,15px) }
+#visit .note { margin-top:.75em; font-size:max(.69em,15px); max-width:42ch; text-wrap:pretty }
+#visit .map {
+  width:min(100%,127svh); justify-self:center; aspect-ratio:960/680;
+  background:transparent; color:var(--peach); overflow:visible
+}
+#visit .city { position:absolute; inset:0 }
+#visit .scheme { position:absolute; inset:0; width:100%; overflow:visible }
+#visit .town { mask-image:radial-gradient(ellipse 58% 59% at 49% 49%,#000 60%,#000b 74%,transparent 96%) }
+#visit .avenue { fill:none; stroke-linejoin:round; stroke-linecap:round }
+#visit .scheme #streets { stroke:inherit }
+#visit .labels { fill:var(--cream); font-family:var(--body); font-size:29px; text-anchor:middle }
+#visit .labels text,#visit .map-brand { stroke:#482313; stroke-width:7; paint-order:stroke; stroke-linejoin:round }
+#visit .labels .street-name { font-family:var(--title); font-size:36px; text-anchor:start; fill:var(--paper) }
+#visit .labels .building { font-family:var(--title); fill:var(--paper); font-size:33px }
+#visit .labels .playground { font-size:24px }
+#visit .water { font-family:var(--accent); fill:var(--peach); font-size:36px }
+#visit .map-brand { font-size:44px; fill:var(--paper) }
+#visit .map-address { font-family:var(--title); font-size:34px; fill:var(--cream); stroke:var(--ink); stroke-width:11; stroke-linejoin:round; paint-order:stroke }
+#visit .arrival-dot { fill:var(--cream); stroke:var(--ink); stroke-width:5 }
+#visit .arrival-halo { fill:none; stroke:var(--peach); stroke-width:2; opacity:.6 }
+#visit .map-pin { fill:var(--peach); animation:none; filter:drop-shadow(0 6px 6px #260b0080) }
+.entrance, #visit .front-door { --door-frame:clamp(2px,.28vw,5px) }
+#visit .front-door {
+  position:absolute; width:24.5%; aspect-ratio:1; left:68.75%; top:17%; transform-origin:12% 72%;
+  border-radius:50%; background:var(--peach); padding:var(--door-frame);
+  box-shadow:0 1.8vw 2.1vw #23090080,0 .28vw .51vw #2a0f04ad;
+}
+#visit .front-door img { position:relative; object-fit:cover; object-position:50% 12%; width:100%; height:100%; border-radius:50% }
+#visit .front-door .i {
+  position:absolute; bottom:5%; right:4%; color:var(--ink); background:var(--peach);
+  width:max(20%,38px); height:auto; padding:4%; border-radius:50%;
+  box-shadow:0 .2vw .65vw #31120781
+}
+.entrance { --door-radius:clamp(22px,2.4vw,42px) }
+.entrance picture { display:block; padding:var(--door-frame); background:var(--peach); border-radius:var(--door-radius); box-shadow:0 12px 40px #23090080 }
+.entrance img { display:block; border-radius:calc(var(--door-radius) - var(--door-frame)) }
+.entrance .close { top:calc(10px + var(--door-frame)); right:calc(10px + var(--door-frame)); background:var(--peach); color:var(--ink); border:none; box-shadow:0 3px 12px #31120761 }
+.entrance .close:hover { background:var(--cream) }
+#visit .coffee-grain { position:absolute; pointer-events:none; filter:drop-shadow(.15vw .48vw .42vw #210800b8) }
+#visit .roast-a { top:55%; left:8%; width:7.8%; rotate:27deg }
+#visit .roast-b { top:65.5%; left:5.7%; width:4.7%; rotate:-48deg }
+#visit .roast-c { top:59%; right:6%; width:6.7%; rotate:-10deg }
+#visit .load-map {
+  bottom:9%; right:6%; display:flex; align-items:center; gap:.3em; color:var(--ink);
+  font-size:clamp(15px,min(1.13vw,2.4svh),21px); min-height:46px; border:none;
+  box-shadow:0 .5vw .98vw #37130585
+}
+#visit .load-map .i { margin-right:.2em }
+#visit .map iframe { border-radius:3.5%; box-shadow:0 .65vw 1.8vw #19080180 }
+#visit .map:has(iframe) .city { display:none }
+.quiet:not(.subtle) #visit * { animation:none; transition:none }
+.quiet:not(.subtle) #visit :is(button,.button):is(:hover,:active) { scale:1 }
+#visit .back-to-city { position:absolute; bottom:3%; left:3%; background:var(--ink); color:var(--paper); padding:.7em 1.25em; font-family:var(--title); font-size:.88em; border-radius:999px; min-height:44px }
+@media(hover:hover) {
+  #visit .copy:hover .i { color:var(--ink) }
+  #visit .load-map:hover { background:var(--cream) }
+  #visit .text-link:hover { color:var(--cream) }
+  :is(.moving,.subtle) #visit .front-door { transition:scale .45s var(--ease) }
+  :is(.moving,.subtle) #visit .front-door:hover { scale:1.045 }
+}
+@media(min-width:761px) and (max-width:1070px) {
+  #visit .location { grid-template-columns:46% 54%; gap:0 }
+  #visit h2 { font-size:7.7vw }
+  #visit .contact .maps,#visit .channels { gap:.8em }
+  #visit .contact .maps .i { display:none }
+  #visit .labels { font-size:30px }
+  #visit .load-map span { display:none }
+}
+@media(max-width:760px) {
+  #visit { min-height:100svh; padding-block:80px 20px }
+  #visit .location { grid-template-columns:100%; gap:24px }
+  #visit .contact { font-size:clamp(16px,4.35vw,22px) }
+  #visit h2 { font-size:min(15.8vw,95px); margin-bottom:.24em }
+  #visit .channels { gap:.4em; justify-content:space-between }
+  #visit .contact .maps { justify-content:center; gap:1.55em; font-size:clamp(14px,3.75vw,18px) }
+  #visit .channels { margin:.56em 0 .8em }
+  #visit .maps { margin-top:.5em }
+  #visit .note { margin-top:.32em; max-width:100% }
+  #visit .map { width:100%; margin-bottom:5vw }
+  /* На iOS градиент на группе SVG может игнорироваться. Маска на самом SVG
+     затухает только у границы схемы, фото и кнопки остаются непрозрачными. */
+  #visit .town { -webkit-mask:none; mask:none }
+  #visit .scheme {
+    overflow:hidden;
+    --edges:linear-gradient(90deg,transparent,#000 12% 87%,transparent),
+      linear-gradient(180deg,transparent,#000 5% 92%,transparent);
+    -webkit-mask-image:var(--edges); -webkit-mask-composite:source-in;
+    mask-image:var(--edges); mask-composite:intersect
+  }
+  #visit .labels { font-size:36px }
+  #visit .labels .playground { font-size:32px }
+  #visit .labels .street-name { transform:translate(458px,57px) rotate(-2deg); font-size:38px }
+  #visit .labels .building { font-size:38px }
+  #visit .map-brand { font-size:49px }
+  #visit .map-address { font-size:39px }
+  #visit .front-door .i { width:max(25%,29px); right:1%; bottom:3% }
+  #visit .load-map { right:4%; bottom:-3%; font-size:14px; min-height:44px }
+  #visit .map iframe { left:0; width:100% }
+  #visit .back-to-city { left:7% }
+}
+@media(max-width:370px) {
+  #visit .address { gap:.27em }
+}
+@media print {
+  #visit { min-height:0; color:var(--ink) }
+}
+/* Сканирование с экрана и переход по нажатию. Не трансформировать коды. */
+#visit .qr-links {
+  --tile:clamp(132px, min(14vw,20svh),215px);
+  display:flex; align-items:start; justify-content:center;
+  column-gap:clamp(38px,6.6vw,128px); margin-block:clamp(23px,3vw,60px) clamp(10px,1vw,22px);
+  position:relative; scroll-margin-top:clamp(82px,10svh,117px)
+}
+#visit .qr-group {
+  display:grid; grid-template-columns:repeat(3,var(--tile)); justify-content:center;
+  gap:.28em clamp(4px,1.3vw,28px); text-align:center
+}
+#visit .qr-group:last-child { grid-template-columns:repeat(2,var(--tile)) }
+#visit .qr-group h3 {
+  font:inherit; font-family:var(--title); font-size:clamp(1.37rem,2.1vw,2.5rem);
+  grid-column:1 / -1; color:var(--peach)
+}
+#visit .qr-links a {
+  display:flex; flex-direction:column; align-items:center;
+  font-size:clamp(.94rem,1.3vw,1.5rem); color:var(--paper);
+  text-align:center; text-decoration:none; white-space:nowrap; border-radius:1em
+}
+#visit .qr-links img { display:block; width:100%; height:auto; aspect-ratio:1 }
+#visit .qr-links span { margin-top:-.15em }
+#visit .qr-links a:is(:hover,:focus-visible) span { color:var(--peach); text-decoration:underline; text-underline-offset:.18em }
+@media (max-width:900px) {
+  #visit .qr-links { --tile:15vw; column-gap:4.5vw }
+  #visit .qr-group { column-gap:.5vw }
+}
+@media (max-width:760px) {
+  #visit .qr-links { --tile:min(30vw,160px); flex-direction:column; align-items:center; gap:1.75rem; margin-block:2.1em 1em }
+  #visit .qr-group { gap:.28em 0 }
+  #visit .qr-links a { font-size:clamp(.87rem,3.8vw,1.13rem) }
+  #visit .qr-group:last-child { column-gap:3.6vw }
+}
+
+@media (max-width:415px) and (max-resolution:1.5dppx) {
+  #visit .qr-links { --tile:135px }
+  #visit .qr-group { grid-template-columns:repeat(2,var(--tile)); gap:.5em 3.6vw }
+  #visit .qr-group:first-child a:last-child { grid-column:1/-1; width:var(--tile); justify-self:center }
+}
