@@ -74,6 +74,7 @@
 .invitation-copy em { font:inherit; font-family:var(--accent); color:#a05020; white-space:nowrap }
 .invitation-copy p { margin-top:.56em; font-size:clamp(1.07rem,1.8vw,2.1rem); text-wrap:balance; max-width:32em }
 .cinema:not(.projecting) .coffee-invitation { grid-area:2 / 1; margin-top:1.9em; display:block; text-align:center }
+.cinema-stage:not(.hold) .projecting .coffee-invitation { grid-area:2 / 1; margin-top:clamp(36px,6vw,78px) }
 .cinema:not(.projecting) .coffee-still { display:none }
 .cinema:not(.projecting) .invitation-copy p { margin-inline:auto }
 @media(max-width:760px) {
@@ -84,24 +85,6 @@
   .invitation-copy h2 { font-size:clamp(1.98rem,9vw,3.55rem) }
   .invitation-copy em { display:block }
   .invitation-copy p { font-size:clamp(1rem,4.68vw,1.42rem); margin:.68em auto 0 }
-}
-.cinema .scene-action {
-  grid-area:2/1; display:flex; align-items:center; justify-self:start;
-  margin:.75em 0 0 42.25%; min-height:44px; padding:0 .25em; gap:.52em;
-  font-family:var(--title); font-size:clamp(1rem,1.3vw,1.42rem);
-  color:#934419; background:transparent
-}
-.cinema .scene-action::before { content:''; position:absolute; inset:0 62% 0 0; border-radius:45% }
-.cinema .scene-action::after {
-  content:''; border:solid currentColor; border-width:0 2px 2px 0; width:.5em; height:.5em;
-  rotate:45deg; translate:0 -.14em; transition:rotate .35s var(--ease)
-}
-.cinema .scene-action.replay::after { rotate:225deg; translate:0 .12em }
-.cinema .scene-action:focus-visible { outline:2px solid currentColor; border-radius:1em }
-.cinema .scene-action:hover { color:var(--ink) }
-@media(max-width:760px){
-  .cinema .scene-action { margin:.65em 0 0; justify-self:center }
-  .cinema .scene-action::before { inset:0 0 55% }
 }
 #ways summary { border-radius:1em }
 #ways summary:focus-visible { outline:none }

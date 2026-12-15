@@ -22,20 +22,11 @@
     context=gsap.context(()=>{
       const soft=mode==='subtle';
       let changed=false;
-      const introAction=document.createElement('button');
-      introAction.type='button';
-      introAction.className='scene-action';
-      const cue=document.createElement('span');
-      introAction.append(cue);
-      box.append(introAction);
-      function label(){
-        intro.inert=changed;
-        invite.inert=!changed;
-        intro.setAttribute('aria-hidden',String(changed));
-        invite.setAttribute('aria-hidden',String(!changed));
-        cue.textContent=changed?'Повторить диалог':'Когда за кофе?';
-        introAction.setAttribute('aria-label',changed?'Повторить диалог':'Когда за кофе? Часы работы и варианты заказа');
-        introAction.classList.toggle('replay',changed);
+      function accessible(){
+        intro.inert=pinned && changed;
+        invite.inert=pinned && !changed;
+        intro.setAttribute("aria-hidden",String(intro.inert));
+        invite.setAttribute("aria-hidden",String(invite.inert));
       }
       const show=gsap.timeline({paused:true,defaults:{ease:'power3.out'}})
         .fromTo(sticker,soft?{opacity:0}:{xPercent:-72,rotation:-12,opacity:0},
@@ -49,10 +40,10 @@
         .fromTo(copy,{opacity:0,y:soft?0:15},{opacity:1,y:0,duration:.31,stagger:.09},.2);
       // Одна смена за проход. Точка возврата чуть ниже, чтобы от лёгкого
       // движения пальца в обратную сторону кадры не сменяли друг друга.
-      let pinned=false,visible=false,phase=-1,frame=0,travel=1;
+      let pinned=null,visible=false,phase=-1,frame=0,travel=1;
       function display(next,immediate=false){
         changed=next;
-        label();
+        accessible();
         if(next)show.progress(1).pause();
         if(immediate)change.progress(next?1:0).pause();
         else if(next)change.timeScale(soft?2:1.32).play();
@@ -73,7 +64,7 @@
         if(!frame&&visible&&pinned)frame=requestAnimationFrame(paint);
       }
       function fit(){
-        const h=box.offsetHeight;
+        const h=Math.max(intro.offsetHeight,invite.offsetHeight);
         stage.style.setProperty('--cinema-height',h+'px');
         const available=window.innerHeight;
         const canHold=h+110<=available;
@@ -81,6 +72,15 @@
           pinned=canHold;
           stage.classList.toggle('hold',pinned);
           phase=-1;
+          if (!pinned) {
+            show.progress(1).pause();
+            change.progress(1).pause();
+            gsap.set(intro,{opacity:1,xPercent:0});
+          } else {
+            change.progress(0).pause();
+            changed=false;
+          }
+          accessible();
         }
         travel=Math.max(1,stage.offsetHeight-box.offsetHeight);
         schedule();
@@ -106,13 +106,12 @@
         visibility();
       },{rootMargin:'-65px 0px 0px'});
       const resize=new ResizeObserver(fit);
-      const onClick=()=>display(!changed);
-      fit();label();
-      resize.observe(box);
+      fit();
+      resize.observe(intro);
+      resize.observe(invite);
       watch.observe(box);
       window.addEventListener('resize',fit);
       window.addEventListener('scroll',schedule,{passive:true});
-      introAction.addEventListener('click',onClick);
       document.addEventListener('visibilitychange',visibility);
       return ()=>{
         cancelAnimationFrame(frame);
@@ -122,7 +121,6 @@
         window.removeEventListener('scroll',schedule);
         stage.classList.remove('hold');
         stage.style.removeProperty('--cinema-height');
-        introAction.remove();
         invite.inert=intro.inert=false;
         intro.removeAttribute('aria-hidden');
         invite.removeAttribute('aria-hidden');

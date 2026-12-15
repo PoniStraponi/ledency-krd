@@ -37,8 +37,10 @@
     const resize=new ResizeObserver(fit);
     resize.observe(canvas);
     const scene = new T.Scene();
-    const camera = new T.OrthographicCamera(-1.12,1.12,1.4,-1.4,.1,20);
-    camera.position.z = 6;
+    // The projected rim and foot share an axis, with a shallower ellipse at the foot.
+    const distance = 13.5;
+    const camera = new T.PerspectiveCamera(2*Math.atan(1.4/distance)*180/Math.PI,4/5,.1,30);
+    camera.position.z = distance;
     const cup = new T.Group();
     scene.add(cup);
     function surface(profile,kind) {
@@ -81,8 +83,8 @@
               // Rolled and glued edge at the foot.
               ink=mix(vec3(.93,.68,.49),ink,smoothstep(-1.134,-1.129,p.y));
               float r=length(p.xz);
-              vec2 pos=vec2(a*r*.91,p.y+.141+(1.-cos(a))*.057);
-              float rad=.475;
+              vec2 pos=vec2(a*r*.945,p.y+.143+(1.-cos(a))*.069);
+              float rad=.457;
               float d=length(pos)-rad;
               float shade=length(pos-vec2(.011,-.014))-rad;
               ink*=1.-.33*exp(-max(0.,shade)*56.)-.13*exp(-max(0.,shade)*16.);
@@ -128,8 +130,8 @@
       });
       cup.add(new T.Mesh(geo,mat));
     }
-    surface([[.437,-1.15,.66],[.448,-1.155,.76],[.465,-1.155,.73],[.474,-1.15,.83],[.478,-1.14],[.48,-1.13],[.704,.855]],0);
-    surface([[0,-1.12],[.43,-1.12,.66],[.437,-1.15,.62]],2);
+    surface([[.498,-1.15,.66],[.509,-1.155,.76],[.526,-1.155,.73],[.535,-1.15,.83],[.539,-1.14],[.541,-1.13],[.704,.855]],0);
+    surface([[0,-1.12],[.491,-1.12,.66],[.498,-1.15,.62]],2);
     surface([
       [.695,.826,.48],[.732,.816,.54],[.762,.816,.78],[.768,.819],[.769,.823],[.768,.827],[.764,.831],
       [.743,.884],[.741,.895,.88],[.74,.90,.63],[.739,.902,.58],[.742,.906,.70],
@@ -140,7 +142,7 @@
       [.481,1.14],[.479,1.135,.75],[.475,1.099,.62],[.471,1.09,.55],[.466,1.087,.58],[.45,1.085,.69],[.41,1.085],[0,1.085]
     ],1);
     function pose(yaw=0,pitch=0){
-      cup.rotation.set(.193+pitch,yaw,0,'XYZ');
+      cup.rotation.set(.21+pitch,yaw,0,'XYZ');
       render.render(scene,camera);
     }
     pose();

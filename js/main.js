@@ -634,7 +634,7 @@
     if(!cup || time-lastFrame<1/32) return;
     lastFrame=time;
     const t=time*.98;
-    cup.pose(.2*Math.sin(t)+pointer.x*.67, .035*Math.cos(t*1.3)+pointer.y*.15);
+    cup.pose(.12*Math.sin(t)+pointer.x*.39, .022*Math.cos(t*1.3)+pointer.y*.073);
   }
   function describeScene(){
     const name=groupsArt[activeArt].dataset.name;
