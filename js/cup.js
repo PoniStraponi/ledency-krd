@@ -142,7 +142,7 @@
       [.481,1.14],[.479,1.135,.75],[.475,1.099,.62],[.471,1.09,.55],[.466,1.087,.58],[.45,1.085,.69],[.41,1.085],[0,1.085]
     ],1);
     function pose(yaw=0,pitch=0){
-      cup.rotation.set(.21+pitch,yaw,0,'XYZ');
+      cup.rotation.set(.193+pitch,yaw,0,'XYZ');
       render.render(scene,camera);
     }
     pose();

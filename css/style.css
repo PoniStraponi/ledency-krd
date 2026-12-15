@@ -500,7 +500,7 @@ h1,.word,.tagline,.footer-word { width:100%; height:auto }
 .spray .float img,.foam .float img { scale:1 .74 }
 .foam { --w:81%; --x:52%; --y:49%; --angle:174deg }
 .foam .float img { scale:1 .8 }
-.object { --w:64%; --x:53%; --y:49.5%; --angle:11deg }
+.object { --w:64%; --x:53%; --y:49.5%; --angle:15deg }
 .pastry { --w:40%; --x:17%; --y:69%; --angle:7deg }
 .object .float,.pastry .float { filter:drop-shadow(.55vw .9vw .68vw #69300930) }
 .bit-a { --w:9%; --x:87%; --y:17%; --angle:4deg }
