@@ -77,7 +77,6 @@
   .showcase .more-sweets { font-size:clamp(1rem,min(1.48vw,calc(2.7 * var(--page-unit,1svh))),1.6rem); display:flex; background:var(--ink); color:var(--paper); width:fit-content; margin:0 auto; gap:.68em }
   .showcase .more-sweets .i { rotate:90deg; width:1.04em; height:1.04em }
   .showcase .more-sweets[aria-expanded=true] .i { rotate:-90deg }
-  .showcase .more-sweets:hover { color:var(--ink); background:var(--peach) }
   .no-js .showcase .more-sweets { display:none }
   .sugar-air { position:absolute; inset:0 0 auto; height:41cqw; pointer-events:none }
   .sugar-air i { position:absolute; width:var(--d); aspect-ratio:1; border-radius:50%; left:var(--x); top:var(--y); transform-origin:center;

@@ -106,6 +106,33 @@ window.temperLettering = function(title,options) {
       bead(g,x-direction*width*(.34+.236*u),base-6-24*spread,r*.57,1.31,-.34*direction);
     }
   }
+  // Хвостик «Ц» уже имеет форму капли. Тянем только шоколад под её
+  // перекладиной, пользуясь исходной фактурой и прозрачностью оттиска.
+  function finishDrop(l,t){
+    if(t<=0||t>=1)return;
+    const {g,image}=l;
+    const px=g.getTransform().a;
+    const gather=ease(t/.17),fall=ease((t-.17)/.32);
+    const lift=ease((t-.49)/.19),bounce=ease((t-.68)/.16),set=ease((t-.84)/.16);
+    const pull=-10*gather+33*fall-29*lift+9*bounce-3*set;
+    const swing=-5*gather+16*fall-16*lift+7*bounce-2*set;
+    const swell=.12*gather+.11*fall-.16*lift-.04*bounce-.03*set;
+    // У основания смещение нулевое. Шейка сужается при растяжении,
+    // а округлая часть смещается целиком и чуть набирает объём.
+    g.clearRect(610,129,42,41);
+    for(let i=0;i<(41+pull)*px;i++){
+      const y=(i+.5)/px;
+      const u=clamp(y/(23+pull));
+      const source=y-pull*ease(u);
+      const bulb=ease((source-9)/15);
+      const round=swell*ease((source-16)/10);
+      const tip=ease((source-27)/11);
+      const scale=1+round*(1.38-1.24*tip)-.38*(pull/23)*4*u*(1-u);
+      const axis=638-10*bulb;
+      const x=axis+(610-axis)*scale+swing*ease(source/23)+round*(4-19*tip);
+      g.drawImage(image,1220,258+2*source-1/px,84,2/px,x,129+i/px,42*scale,1/px);
+    }
+  }
   function paint(time,intro){
     for(const l of lines){
       const {g,w,h}=l;
@@ -113,14 +140,7 @@ window.temperLettering = function(title,options) {
       const image=paintStrokes(l,time,intro);
       if(still||subtle||!intro||time>=1.82)g.drawImage(image,0,0,w,h);
       else for(let i=0;i<l.cut.length-1;i++)letter(l,i,time,image);
-      const t=options?.wordOnly||subtle||still||!intro?0:clamp((time-2.85-(l.name==='tag'?.18:0))/.92);
-      if(t>0 && t<1){
-        const x=w*(1.46*t-.23);
-        const glaze=g.createLinearGradient(x-.16*w,0,x+.08*w,h*.5);
-        glaze.addColorStop(0,'#ffdfa600');glaze.addColorStop(.43,'#ffb36335');
-        glaze.addColorStop(.51,'#ffefcc96');glaze.addColorStop(.61,'#ffc49838');glaze.addColorStop(1,'#ffe5bd00');
-        g.save();g.globalCompositeOperation='source-atop';g.fillStyle=glaze;g.fillRect(0,0,w,h);g.restore();
-      }
+      if(l.name==='word'&&intro&&!options?.wordOnly&&!subtle&&!still)finishDrop(l,(time-2.85)/1.13);
     }
   }
   function play(intro){

@@ -51,6 +51,14 @@
   // На любом устройстве активна полная версия всех видимых сцен.
   root.classList.add('moving');
 
+  // Включая видеоплеер, созданный после загрузки страницы, и ссылки на исходники.
+  function protectMedia(e){
+    if(e.target.closest?.('img,video,canvas,picture,.scene,.dessert,.viewer-player,.glaze,.brand,.front-door,.footer-glaze'))
+      e.preventDefault();
+  }
+  document.addEventListener('contextmenu',protectMedia,true);
+  document.addEventListener('dragstart',protectMedia,true);
+
   // Часы из исходной версии. Местное время Краснодара.
   var CAFE_HOURS = [[480, 1200], [480, 1200], [480, 1200], [480, 1200], [480, 1200], [480, 1200], [480, 1200]];
   var CAFE_TZ = "Europe/Moscow";
@@ -160,15 +168,6 @@
   bar.setAttribute('aria-hidden','true');
   bar.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" focusable="false">
     <defs>
-      <linearGradient id="menu-cocoa" x1="0" x2=".04" y1="0" y2="1">
-        <stop stop-color="#844225"/><stop offset=".18" stop-color="#5a2712"/>
-        <stop offset=".55" stop-color="#421909"/><stop offset=".78" stop-color="#53210d"/>
-        <stop offset=".96" stop-color="#391409"/><stop offset="1" stop-color="#63290f"/>
-      </linearGradient>
-      <linearGradient id="menu-honey" x2=".88" y2=".47">
-        <stop stop-color="#ffe2b7"/><stop offset=".55" stop-color="#efa06c"/>
-        <stop offset="1" stop-color="#eaa072" stop-opacity=".18"/>
-      </linearGradient>
       <clipPath id="menu-cocoa-cut"><path/></clipPath>
     </defs>
     <path fill="url(#menu-cocoa)"/>
@@ -194,10 +193,10 @@
   const smooth=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t)};
   const mix=(a,b,t)=>a+(b-a)*t;
   let pools=[],flowFrame=0;
-  function paintChocolate(stream){
+  function chocolateShape(surfaces,stream){
     let body='',light='',sparks='';
-    for(const pool of pools){
-      const {x,y,w,h,id,rise,gloss}=pool;
+    for(const pool of surfaces){
+      const {x,y,w,h,id,rise,gloss,recipe=drops[id]}=pool;
       if(h<.35||w<.35)continue;
       const p=(u,v)=>(x+(u-.5)*w)+' '+(y+(v-.5)*h);
       if(h<pool.size*.42){
@@ -220,7 +219,7 @@
         +' C'+p(.71,.008+upper)+' '+p(1-rim-.13,.004)+' '+p(1-rim,.018)
         +' C'+p(1-rim*.36,.025)+' '+p(1,.2)+' '+p(1,.52)
         +' C'+p(1,.81)+' '+p(1-rim*.32,.966)+' '+p(.845,.966);
-      for(const [u,b,depth,lag] of pinch>0?[]:drops[id]){
+      for(const [u,b,depth,lag] of pinch>0?[]:recipe){
         const v=rise>=1?1:smooth((rise-lag)/(1-lag));
         const d=depth*(v+pool.bounce*Math.sin(Math.PI*v));
         const foot=.966+d;
@@ -255,6 +254,10 @@
         +' C'+p(-r*1.7,dir)+' '+p(-tail,.59*dir)+' '+p(-tail,0)+'Z';
       sparks+='M'+p(-r,-.32)+' Q'+p(0,-1)+' '+p(.52*r,-.42)+' Q'+p(0,-.68)+' '+p(-r,-.32);
     }
+    return {body,light,sparks};
+  }
+  function paintChocolate(stream){
+    const {body,light,sparks}=chocolateShape(pools,stream);
     cut.setAttribute('d',body);
     fill.setAttribute('d',body);
     shine.setAttribute('d',light);
@@ -741,11 +744,64 @@
   });
 
 
-  // Вращение стакана, смена композиций и пауза. При отсутствии WebGL остаётся кадр той же модели.
+  const canTween=!!(window.gsap && window.ScrollTrigger);
+  // На кнопках та же глазурь, что под активной категорией. На наведении
+  // растягивается сам край шоколада без масштабирования букв и иконок.
+  function coatButton(button,width,recipe){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','chocolate-shell');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    svg.setAttribute('viewBox','0 0 '+width+' 100');
+    svg.setAttribute('preserveAspectRatio','none');
+    svg.innerHTML='<path fill="url(#menu-cocoa)"/><path fill="url(#menu-honey)" opacity=".6"/><path fill="#ffe2af" opacity=".58"/>';
+    const [base,edge,dots]=svg.children;
+    const pool={x:width/2,y:50,w:width,h:100,size:100,recipe,rise:.7,bounce:0,gloss:0};
+    function draw(){
+      const {body,light,sparks}=chocolateShape([pool]);
+      base.setAttribute('d',body);
+      edge.setAttribute('d',light);
+      dots.setAttribute('d',sparks);
+    }
+    draw();
+    button.prepend(svg);
+    button.classList.add('coated');
+    if(!canTween)return;
+    const pour=active=>gsap.to(pool,{rise:active?1:.7,gloss:active ? .58 : 0,
+      duration:active ? .52 : .34,ease:active?'power2.out':'power2.inOut',overwrite:true,onUpdate:draw});
+    button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pour(true)});
+    button.addEventListener('pointerleave',()=>pour(false));
+    button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))pour(true)});
+    button.addEventListener('blur',()=>pour(false));
+    button.addEventListener('pointercancel',()=>pour(false));
+  }
+  coatButton($('.primary'),455,[[.764,.082,.244,0],[.694,.043,.094,.1]]);
+  coatButton($('.more-sweets'),383,[[.71,.067,.088,.09],[.30,.096,.224,0]]);
+
+  // Тонкая полоска тёплого шоколада под каждой ссылкой в шапке.
+  $$('.header nav a,.header .phone').forEach((a,i)=>{
+    const x=[83,37,71,55,96][i];
+    const stroke=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    stroke.setAttribute('class','chocolate-trail');
+    stroke.setAttribute('aria-hidden','true');
+    stroke.setAttribute('focusable','false');
+    stroke.setAttribute('viewBox','0 0 120 14');
+    stroke.setAttribute('preserveAspectRatio','none');
+    stroke.innerHTML=`
+      <g transform="translate(${x} 3)">
+        <g class="trail-drop">
+          <path fill="#461a0b" d="M-9 0 C-3 0-3.8 3-3.2 6.5 C-2.7 11 2.8 11 3.2 6.5 Q3.4 0 9 0Z"/>
+          <path fill="#e88e50" d="M-2.15 4 Q-2.4 8 .1 8 Q-1 7-2.15 4"/>
+        </g>
+      </g>
+      <path fill="url(#menu-cocoa)" d="M0 3 Q1 .2 8 .5 Q34 1.2 78 .55 C91 .44 119 -1 120 2.5 Q120 5.7 109 5 Q64 4.7 12 5.1 Q-.1 5.4 0 3Z"/>
+      <path fill="url(#menu-honey)" opacity=".6" d="M3 2.6 Q11 .1 43 2 Q18 1.9 3 2.6"/> `;
+    a.append(stroke);
+  });
+
+  // Вращение стакана и смена композиций. Без WebGL остаётся кадр той же модели.
   const scene=$('.scene'), groupsArt=$$('.composition',scene);
   const canvas=$('.object canvas');
-
-  const canTween=!!(window.gsap && window.ScrollTrigger);
   if(canTween){
     gsap.registerPlugin(ScrollTrigger);
     if(touchLayout)ScrollTrigger.config({ignoreMobileResize:true,autoRefreshEvents:'none'});

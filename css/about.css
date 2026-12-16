@@ -36,7 +36,7 @@
   filter:drop-shadow(.18vw .6vw .6vw #27100761); rotate:-27deg
 }
 #about .glimpse {
-  position:absolute; overflow:hidden; background:var(--ink);
+  position:absolute; overflow:hidden; isolation:isolate; background:var(--ink);
   border:clamp(3px,.32vw,6px) solid var(--cream);
   box-shadow:0 1.2vw 2.5vw #21100680; z-index:2;
   transition:rotate .75s var(--ease),scale .75s var(--ease)
@@ -52,17 +52,24 @@
   --rise:-19%; --turn:-18deg
 }
 #about .glimpse img {
-  width:100%; height:100%; object-fit:cover; position:absolute; inset:0
+  width:100%; height:100%; object-fit:cover; position:absolute; inset:0;
+  border-radius:50%; -webkit-clip-path:circle(50%); clip-path:circle(50%)
 }
 #about .beans img { object-position:70% 50% }
 #about .collage :is(.interior,.glimpse) img {
-  user-select:none; transition:filter .76s var(--ease),scale .9s var(--ease)
+  user-select:none; transition:scale .9s var(--ease)
 }
-#about.dim .glimpse img { filter:brightness(.63) saturate(.87) }
+/* В WebKit смена filter на фото прорывала круглую рамку во время параллакса.
+   Освещение меняется на отдельном круглом слое поверх самой фотографии. */
+#about .collage :is(.interior,.glimpse)::after {
+  content:""; position:absolute; inset:0; pointer-events:none; border-radius:50%;
+  background-color:transparent; transition:background-color .76s var(--ease)
+}
+#about.dim .collage :is(.interior,.glimpse)::after { background-color:rgb(17 8 4 / 39%) }
 #about .collage :is(.interior,.glimpse)::before {
   content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
   background:radial-gradient(ellipse 52% 56% at var(--light-x,50%) var(--light-y,45%),#ffd88954,transparent);
-  mix-blend-mode:screen; opacity:0; transition:opacity .55s
+  border-radius:50%; mix-blend-mode:screen; opacity:0; transition:opacity .55s
 }
 .moving #about .composed .glimpse {
   animation:place-photo 1.05s .12s cubic-bezier(.16,.88,.26,1.08) backwards

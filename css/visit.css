@@ -45,7 +45,7 @@
 #visit .arrival-dot { fill:var(--cream); stroke:var(--ink); stroke-width:5 }
 #visit .arrival-halo { fill:none; stroke:var(--peach); stroke-width:2; opacity:.6 }
 #visit .map-pin { fill:var(--peach); animation:none; filter:drop-shadow(0 6px 6px #260b0080) }
-.entrance, #visit .front-door { --door-frame:clamp(2px,.28vw,5px) }
+.entrance, .viewer, #visit .front-door { --door-frame:clamp(2px,.28vw,5px) }
 #visit .front-door {
   position:absolute; width:24.5%; aspect-ratio:1; left:68.75%; top:17%; transform-origin:12% 72%;
   border-radius:50%; background:var(--peach); padding:var(--door-frame);
@@ -57,11 +57,12 @@
   width:max(20%,38px); height:auto; padding:4%; border-radius:50%;
   box-shadow:0 .2vw .65vw #31120781
 }
-.entrance { --door-radius:clamp(22px,2.4vw,42px) }
-.entrance picture { display:block; padding:var(--door-frame); background:var(--peach); border-radius:var(--door-radius); box-shadow:0 12px 40px #23090080 }
-.entrance img { display:block; border-radius:calc(var(--door-radius) - var(--door-frame)) }
-.entrance .close { top:calc(10px + var(--door-frame)); right:calc(10px + var(--door-frame)); background:var(--peach); color:var(--ink); border:none; box-shadow:0 3px 12px #31120761 }
-.entrance .close:hover { background:var(--cream) }
+.entrance,.viewer { --door-radius:clamp(22px,2.4vw,42px) }
+.viewer .sweet-frame { position:relative; margin-inline:auto; width:fit-content }
+.entrance picture,.viewer .sweet-frame { display:block; padding:var(--door-frame); background:var(--peach); border-radius:var(--door-radius); box-shadow:0 12px 40px #23090080 }
+.entrance img,.viewer .sweet-frame img,.viewer .viewer-player,.viewer .viewer-player video { display:block; border-radius:calc(var(--door-radius) - var(--door-frame)) }
+.entrance .close,.viewer .sweet-frame .close { top:calc(10px + var(--door-frame)); right:calc(10px + var(--door-frame)); background:var(--peach); color:var(--ink); border:none; box-shadow:0 3px 12px #31120761 }
+.entrance .close:hover,.viewer .sweet-frame .close:hover { background:var(--cream) }
 #visit .coffee-grain { position:absolute; pointer-events:none; filter:drop-shadow(.15vw .48vw .42vw #210800b8) }
 #visit .roast-a { top:55%; left:8%; width:7.8%; rotate:27deg }
 #visit .roast-b { top:65.5%; left:5.7%; width:4.7%; rotate:-48deg }
