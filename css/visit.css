@@ -68,10 +68,10 @@
 #visit .roast-b { top:65.5%; left:5.7%; width:4.7%; rotate:-48deg }
 #visit .roast-c { top:59%; right:6%; width:6.7%; rotate:-10deg }
 #visit .load-map {
-  bottom:9%; right:6%; display:flex; align-items:center; gap:.3em; color:var(--ink);
-  font-size:clamp(15px,min(1.13vw,2.4svh),21px); min-height:46px; border:none;
-  box-shadow:0 .5vw .98vw #37130585
+  bottom:9%; right:6%; display:flex; align-items:center; gap:.3em;
+  font-size:clamp(15px,min(1.13vw,2.4svh),21px); min-height:46px; border:none
 }
+#visit .load-map:not(.coated) { color:var(--ink); box-shadow:0 .5vw .98vw #37130585 }
 #visit .load-map .i { margin-right:.2em }
 #visit .map iframe { border-radius:3.5%; box-shadow:0 .65vw 1.8vw #19080180 }
 #visit .map:has(iframe) .city { display:none }
@@ -80,7 +80,7 @@
 #visit .back-to-city { position:absolute; bottom:3%; left:3%; background:var(--ink); color:var(--paper); padding:.7em 1.25em; font-family:var(--title); font-size:.88em; border-radius:999px; min-height:44px }
 @media(hover:hover) {
   #visit .copy:hover .i { color:var(--ink) }
-  #visit .load-map:hover { background:var(--cream) }
+  #visit .load-map:not(.coated):hover { background:var(--cream) }
   #visit .text-link:hover { color:var(--cream) }
   :is(.moving,.subtle) #visit .front-door { transition:scale .45s var(--ease) }
   :is(.moving,.subtle) #visit .front-door:hover { scale:1.045 }

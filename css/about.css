@@ -92,7 +92,8 @@
   position:relative; color:var(--paper); width:90%; max-width:24em; margin:1.1em 0 1.45em;
   font-size:clamp(1.05rem,1.55vw,2.4rem); text-wrap:pretty
 }
-#about .story .button { background:var(--peach); gap:.6em; padding-inline:1.55em; width:fit-content }
+#about .story .button:not(.coated) { background:var(--peach) }
+#about .story .button { gap:.6em; padding-inline:1.55em; width:fit-content }
 #about .story .button .i { width:1.2em; height:1.2em }
 #about .pendant { top:-1px; left:auto; right:4.7%; width:8.4%; z-index:5 }
 #about .swing { padding-top:3.85vw }
@@ -127,7 +128,7 @@
   .moving #about .glimpse:hover img { scale:1.055 }
   .moving #about .interior:hover { scale:1.015 }
   .moving #about .collage :is(.glimpse,.interior):hover::before { opacity:var(--glow) }
-  #about .story .button:hover { background:var(--paper) }
+  #about .story .button:not(.coated):hover { background:var(--paper) }
 }
 @media (max-width:760px) {
   #about { display:flex; flex-direction:column; gap:0 }

@@ -146,21 +146,24 @@ h2 { font-size:clamp(3.75rem,7.7vw,9.25rem); font-family:var(--title); text-wrap
 .dark .swash { color:var(--gold) }
 
 /* Глазурь повторяет контур активной вкладки меню. */
-.button.coated {
+.button.coated, .load-map.coated {
   isolation:isolate; overflow:visible; background:transparent; color:var(--paper);
-  box-shadow:none; transition:scale .25s var(--ease),color .25s
+  box-shadow:none; transition:scale .52s var(--ease),color .42s
 }
-.primary.coated { position:relative; color:var(--peach) }
+.button.coated { position:relative }
+.primary.coated { color:var(--peach) }
 .showcase .more-sweets.coated { position:relative; background:transparent; color:var(--paper) }
-.button.coated:focus-visible { outline-color:var(--ink); outline-offset:6px }
+.coated:focus-visible { outline-color:var(--ink); outline-offset:6px }
+:is(#about,#visit) .coated:focus-visible { outline-color:var(--cream) }
+:is(#about,#visit) .chocolate-shell { filter:drop-shadow(0 .15em .16em #20080085) }
 .chocolate-shell {
   position:absolute; inset:0; z-index:-1; width:100%; height:100%; overflow:visible;
   pointer-events:none; filter:drop-shadow(0 .09em .08em #61230535)
 }
 @media (hover:hover) {
-  .button.coated:hover { color:var(--cream); scale:1.027; background:transparent; box-shadow:none }
+  .button.coated:hover, .load-map.coated:hover { color:var(--cream); scale:1.027; background:transparent; box-shadow:none }
 }
-.button.coated:active { scale:.975 }
+.button.coated:active, .load-map.coated:active { scale:.975; transition-duration:.14s }
 .chocolate-trail {
   position:absolute; pointer-events:none; width:100%; height:.58em; left:0;
   top:calc(50% + .72em); overflow:visible; transform-origin:right;
@@ -184,8 +187,15 @@ h2 { font-size:clamp(3.75rem,7.7vw,9.25rem); font-family:var(--title); text-wrap
   color:var(--cream); padding-inline:var(--gutter); height:clamp(74px,5.8vw,110px);
   font-size:clamp(.95rem,1.24vw,1.46rem); 
 }
-.header.docked { position:fixed; height:72px; background:var(--dark); translate:0 -102%; transition:translate .32s var(--glide) }
-.header.docked.visible,.header.docked:focus-within { translate:0 0 }
+/* Скрытое положение задаётся сразу. Анимируем только возврат меню
+   по жесту вверх, независимо от смены absolute на fixed. */
+.header.docked {
+  position:fixed; height:72px; background:var(--dark);
+  transform:translateY(min(-102%,calc(var(--past-hero) - 202%)));
+  translate:0 0; transition:translate .32s var(--glide)
+}
+.header.docked.visible,.header.docked:has(:focus-visible) { translate:0 102% }
+.header.docked:has(:focus-visible) { transform:translateY(-102%) }
 .header.docked .mark { width:62px }
 .brand,.phone,.header nav,.header nav a,.hero-foot a { display:flex; align-items:center; min-height:44px }
 .brand { justify-self:start }
@@ -656,8 +666,8 @@ summary { font-size:clamp(1.24rem,2vw,2.1rem); text-transform:lowercase }
 .review,.reviews,.rating-detail { color:var(--ink) }
 .dark:not(.menu) { color:var(--peach) }
 .contact h2 { font-size:clamp(4.4rem,8vw,10rem) }
-.contact .button { background:var(--peach) }
-.contact .button:hover { background:var(--cream) }
+.contact .button:not(.coated) { background:var(--peach) }
+.contact .button:not(.coated):hover { background:var(--cream) }
 .contact .note,.fine { color:var(--paper) }
 .status { color:var(--cream) }
 .location { align-items:center }

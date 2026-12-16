@@ -19,7 +19,7 @@
   }
   setViewport();
   // Обновляем сцены по отдельности после жеста и инерции. Глобальный
-  // refresh во время раскрытия витрины сбрасывал прокрутку в начало.
+  // refresh во время раскрытия галереи сбрасывал прокрутку в начало.
   function refreshLayout(){
     if(!window.ScrollTrigger)return;
     clearTimeout(refreshTimer);
@@ -125,16 +125,24 @@
 
   // Панель возвращается при прокрутке вверх. Ссылки открываются и с клавиатуры.
   const header = $('.header'), hero = $('.hero');
-  let lastY = scrollY;
+  let lastY = scrollY, clearance = null;
   function onScroll() {
     const y = Math.max(scrollY,0);
-    const dock = y > hero.offsetHeight - 80;
-    header.classList.toggle('docked',dock);
-    if (!dock || y > lastY + 3) header.classList.remove('visible');
-    else if (y < lastY - 5) header.classList.add('visible');
-    if (Math.abs(y-lastY)>5) lastY=y;
+    const past = y - hero.offsetHeight;
+    // Пока видны адрес и часы, меню остаётся частью первой сцены.
+    // При возвращении вверх граница этой сцены плавно выталкивает панель.
+    const room = Math.min(100,Math.max(0,past));
+    if(room!==clearance){
+      header.style.setProperty('--past-hero',room+'px');
+      clearance=room;
+    }
+    header.classList.toggle('docked',past>0);
+    if(past<=0 || y>lastY+8) header.classList.remove('visible');
+    else if(y<lastY-12) header.classList.add('visible');
+    if(past<=0 || Math.abs(y-lastY)>12) lastY=y;
   }
   addEventListener('scroll',onScroll,{passive:true});
+  addEventListener('layoutresize',onScroll);
   onScroll();
   const drawer = $('#navigation'), burger = $('.burger');
   burger.addEventListener('click', () => {
@@ -403,7 +411,7 @@
 
   // У каждого десерта своё место. Кнопка раскрывает оставшиеся фотографии в том же облаке.
   // Готовим следующую секцию до прокрутки к ней. Скрытые карточки
-  // и видеоролики вне витрины не занимают канал на первом экране.
+  // и видеоролики вне галереи не занимают канал на первом экране.
   const economical=!!navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType||'');
   function warmImage(img){
     if(img.loading==='lazy')img.loading='eager';
@@ -453,7 +461,7 @@
     const before=more.getBoundingClientRect().top;
     const open=shelf.classList.toggle('open');
     more.setAttribute('aria-expanded',String(open));
-    $('span',more).textContent=open?'Свернуть витрину':'Ещё десерты';
+    $('span',more).textContent=open?'Показать меньше':'Ещё десерты';
     if(open){
       lastExpand=e.detail ? {time:e.timeStamp,x:e.clientX,y:e.clientY} : null;
       cards.slice(firstNew).forEach(warmSection);
@@ -514,7 +522,7 @@
       video.play().catch(()=>reflect(video,button,captions[index]));
     }
   }
-  // Забираем обложки и первые кадры на подходе к витрине.
+  // Забираем обложки и первые кадры на подходе к галерее.
   // Воспроизведение запускается только когда ролик появляется на экране.
   nearby('.bubbles video',video=>{if(!video.poster)video.poster=video.dataset.poster});
   // Встроенный WebKit может ждать появления невидимого видео и не
@@ -555,7 +563,7 @@
       update();
     });
   });
-  // При прямой ссылке на витрину Safari иначе может ждать старта видео
+  // При прямой ссылке на галерею Safari иначе может ждать старта видео
   // до окончания загрузки страницы. Обложки доступны с первого кадра.
   const watchVideos=()=>previews.forEach(({video})=>inFrame.observe(video));
   if(document.readyState==='complete')watchVideos();
@@ -572,7 +580,7 @@
       <input type="range" min="0" max="1" value="0" step="0.05" aria-label="Перемотка видео">
     </div>`;
   large.after(player);
-  viewer.setAttribute('aria-label','Фото и видео витрины');
+  viewer.setAttribute('aria-label','Фото и видео десертов');
   $('.close',viewer).setAttribute('aria-label','Закрыть просмотр');
   caption.setAttribute('aria-atomic','true');
   const movie=$('video',player), toggle=makeToggle(), seek=$('input',player);
@@ -748,13 +756,14 @@
   // На кнопках та же глазурь, что под активной категорией. На наведении
   // растягивается сам край шоколада без масштабирования букв и иконок.
   function coatButton(button,width,recipe){
+    const chocolate=button.closest('#about,#visit')?'milk-chocolate':'menu-cocoa';
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('class','chocolate-shell');
     svg.setAttribute('aria-hidden','true');
     svg.setAttribute('focusable','false');
     svg.setAttribute('viewBox','0 0 '+width+' 100');
     svg.setAttribute('preserveAspectRatio','none');
-    svg.innerHTML='<path fill="url(#menu-cocoa)"/><path fill="url(#menu-honey)" opacity=".6"/><path fill="#ffe2af" opacity=".58"/>';
+    svg.innerHTML='<path fill="url(#'+chocolate+')"/><path fill="url(#menu-honey)" opacity=".6"/><path fill="#ffe2af" opacity=".58"/>';
     const [base,edge,dots]=svg.children;
     const pool={x:width/2,y:50,w:width,h:100,size:100,recipe,rise:.7,bounce:0,gloss:0};
     function draw(){
@@ -768,7 +777,7 @@
     button.classList.add('coated');
     if(!canTween)return;
     const pour=active=>gsap.to(pool,{rise:active?1:.7,gloss:active ? .58 : 0,
-      duration:active ? .52 : .34,ease:active?'power2.out':'power2.inOut',overwrite:true,onUpdate:draw});
+      duration:active ? .94 : .65,ease:'sine.inOut',overwrite:true,onUpdate:draw});
     button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pour(true)});
     button.addEventListener('pointerleave',()=>pour(false));
     button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))pour(true)});
@@ -777,6 +786,11 @@
   }
   coatButton($('.primary'),455,[[.764,.082,.244,0],[.694,.043,.094,.1]]);
   coatButton($('.more-sweets'),383,[[.71,.067,.088,.09],[.30,.096,.224,0]]);
+
+  coatButton($('#about .story .button'),384,[[.731,.09,.212,0],[.644,.049,.112,.12]]);
+  coatButton($('.guest-link'),655,[[.78,.056,.197,0],[.724,.033,.091,.13],[.226,.042,.127,.09]]);
+  coatButton($('#visit .contact .button'),476,[[.69,.06,.105,.15],[.29,.073,.198,0]]);
+  coatButton($('.load-map'),545,[[.72,.067,.201,.06],[.36,.043,.114,.09]]);
 
   // Тонкая полоска тёплого шоколада под каждой ссылкой в шапке.
   $$('.header nav a,.header .phone').forEach((a,i)=>{
