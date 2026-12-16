@@ -7,7 +7,11 @@
   const sparkles=Array.from(panel.querySelectorAll('.glint'));
   let active=false;
   const soft=()=>root.classList.contains('subtle');
-  const stop=()=>panel.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  const wave=[];
+  function stop(){
+    for(const effect of wave)effect.cancel();
+    wave.length=0;
+  }
   function cascade(focus=-1){
     if(!active || document.hidden || !root.matches('.moving,.subtle'))return;
     stop();
@@ -21,12 +25,12 @@
          {opacity:1,transform:'translateY(-13%) scale(.89,1.18)',offset:.45},
          {transform:'translateY(6%) scale(1.12,.91)',offset:.64},
          {transform:'translateY(-4%) scale(.96,1.04)',offset:.82},{transform:'none'}];
-      mark.animate(short?[{opacity:replay?1:.08},{opacity:1}]:arrival,
-        {delay,duration:short?240:replay?510:730,easing:'cubic-bezier(.27,.64,.34,1)',fill:'backwards'});
+      wave.push(mark.animate(short?[{opacity:replay?1:.08},{opacity:1}]:arrival,
+        {delay,duration:short?240:replay?510:730,easing:'cubic-bezier(.27,.64,.34,1)',fill:'backwards'}));
       const glint=sparkles[i];
-      if(glint)glint.animate(short?[{opacity:0},{opacity:1},{opacity:0}]:
+      if(glint)wave.push(glint.animate(short?[{opacity:0},{opacity:1},{opacity:0}]:
         [{opacity:0,transform:'scale(.2) rotate(-60deg)'},{opacity:1,transform:'scale(1.32) rotate(5deg)',offset:.41},
-         {opacity:0,transform:'scale(.46) rotate(76deg)'}],{delay:delay+(replay?80:360),duration:490,fill:'backwards'});
+         {opacity:0,transform:'scale(.46) rotate(76deg)'}],{delay:delay+(replay?80:360),duration:490,fill:'backwards'}));
     });
   }
   new IntersectionObserver(([entry])=>{

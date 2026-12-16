@@ -10,7 +10,10 @@ window.temperLettering = function(title,options) {
     {name:'word', w:800,h:170,base:128,start:0,lag:.083,cut:[0,106,197,328,420,535,650,800]},
     {name:'tag',w:1000,h:111,base:88,start:.65,lag:.043,cut:[0,59,132,253,347,448,546,621,697,775,851,919,1000]}
   ];
-  if(options?.wordOnly)lines.pop();
+  if(options?.wordOnly){
+    lines.pop();
+    if(!still)window.ledencyFilling?.prepare?.();
+  }
   const clamp=x=>Math.min(1,Math.max(0,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -58,6 +61,7 @@ window.temperLettering = function(title,options) {
       const frame=Math.round(29*progress);
       if(frame<29)original=false;
       if(frame===s.frame)return;
+      l.fixed=null;
       s.frame=frame;
       const x=s.x*2;
       sheet.clearRect(x,88,140,128);
@@ -109,9 +113,17 @@ window.temperLettering = function(title,options) {
   function paint(time,intro){
     for(const l of lines){
       const {g,w,h}=l;
-      g.clearRect(-pad,-pad,w+2*pad,h+2*pad);
+      const whole=still||subtle||!intro||time>=1.82;
+      if(!whole && time<l.start)continue;
       const image=paintStrokes(l,time,intro);
-      if(still||subtle||!intro||time>=1.82)g.drawImage(image,0,0,w,h);
+      // После последнего отскока слой меняется только при смене кадра
+      // глазури или переходе от отдельных букв к цельному оттиску.
+      const rest=l.start+(l.cut.length-2)*l.lag+.86/(l.name==='word'?1:1.28);
+      const fixed=whole?'whole':time>=rest?'letters':null;
+      if(fixed && fixed===l.fixed)continue;
+      l.fixed=fixed;
+      g.clearRect(-pad,-pad,w+2*pad,h+2*pad);
+      if(whole)g.drawImage(image,0,0,w,h);
       else for(let i=0;i<l.cut.length-1;i++)letter(l,i,time,image);
     }
   }

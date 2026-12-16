@@ -30,7 +30,7 @@
   border-radius:inherit
 }
 #about .interior img { object-position:54% 50%; position:absolute; inset:0; border-radius:50%; -webkit-clip-path:circle(50%); clip-path:circle(50%) }
-#about .collage :is(.interior,.glimpse) { translate:0 var(--parallax,0%) }
+#about .collage :is(.interior,.glimpse) { translate:0 0 }
 #about .collage .stamp {
   width:24%; right:auto; left:-1%; bottom:auto; top:9%;
   filter:drop-shadow(.18vw .6vw .6vw #27100761); rotate:-27deg
@@ -67,9 +67,11 @@
 }
 #about.dim .collage :is(.interior,.glimpse)::after { background-color:rgb(17 8 4 / 39%) }
 #about .collage :is(.interior,.glimpse)::before {
-  content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
-  background:radial-gradient(ellipse 52% 56% at var(--light-x,50%) var(--light-y,45%),#ffd88954,transparent);
-  border-radius:50%; mix-blend-mode:screen; opacity:0; transition:opacity .55s
+  content:""; position:absolute; pointer-events:none; z-index:1;
+  /* Полный градиент умещается в слое даже у края фотографии. */
+  inset:-6%; background:radial-gradient(ellipse 46.428571% 50%,#ffd88954,transparent);
+  transform:translate(var(--light-x,0%),var(--light-y,-4.464286%));
+  mix-blend-mode:screen; opacity:0; transition:opacity .55s
 }
 .moving #about .composed .glimpse {
   animation:place-photo 1.05s .12s cubic-bezier(.16,.88,.26,1.08) backwards
@@ -106,15 +108,17 @@
 }
 .dim .story-cup { filter:brightness(.68) drop-shadow(.11em .13em .08em #230d059c) }
 #about .gleam { position:absolute; width:1.55vw; z-index:4; pointer-events:none; color:var(--butter); opacity:var(--glow); transition:opacity .5s }
+#about .gleam svg { width:100%; overflow:visible }
 #about .glint-a { left:88%; top:13% }
 #about .glint-b { left:93.4%; top:10%; width:.9vw }
 #about .glint-c { left:27%; bottom:0; width:1.2vw }
 #about .glint-d { left:65%; top:15%; width:1.2vw }
-.moving #about.alive .gleam use { transform-origin:center; animation:flicker-about 4.5s ease-in-out infinite }
-.moving #about.alive .glint-b use { animation-delay:-2.9s }
-.moving #about.alive .glint-c use { animation-delay:-1.6s }
-.moving #about.alive .glint-d use { animation-delay:-3.7s }
+.moving #about.alive .gleam svg { transform-origin:center; animation:flicker-about 4.5s ease-in-out infinite }
+.moving #about.alive .glint-b svg { animation-delay:-2.9s }
+.moving #about.alive .glint-c svg { animation-delay:-1.6s }
+.moving #about.alive .glint-d svg { animation-delay:-3.7s }
 .moving #about.alive .story-cup { animation:tip-about 5.3s ease-in-out infinite }
+#about.dim.lights-out .gleam svg,#about.dim.lights-out .motes i { animation-play-state:paused }
 @keyframes flicker-about {
   0%,100% { transform:scale(.62) rotate(-23deg); opacity:.52 }
   52% { transform:scale(1) rotate(28deg); opacity:1 }

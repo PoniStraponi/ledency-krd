@@ -38,7 +38,7 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden)touching=false});
   }
   addEventListener('resize',()=>{
-    if(!touchLayout){setViewport();return}
+    if(!touchLayout){setViewport();refreshLayout();return}
     clearTimeout(resizeTimer);
     if(pageWidth===root.clientWidth && Math.abs(innerHeight-pageHeight)<pageHeight*.25)return;
     resizeTimer=setTimeout(()=>{
@@ -125,10 +125,17 @@
 
   // Панель возвращается при прокрутке вверх. Ссылки открываются и с клавиатуры.
   const header = $('.header'), hero = $('.hero');
-  let lastY = scrollY, clearance = null;
+  let lastY = scrollY, clearance = null, heroHeight=hero.offsetHeight;
+  const heroSize=new ResizeObserver(([entry])=>{
+    const height=Math.round(entry.borderBoxSize?.[0]?.blockSize ?? hero.offsetHeight);
+    if(heroHeight===height)return;
+    heroHeight=height;
+    onScroll();
+  });
+  heroSize.observe(hero);
   function onScroll() {
     const y = Math.max(scrollY,0);
-    const past = y - hero.offsetHeight;
+    const past = y - heroHeight;
     // Пока видны адрес и часы, меню остаётся частью первой сцены.
     // При возвращении вверх граница этой сцены плавно выталкивает панель.
     const room = Math.min(100,Math.max(0,past));
@@ -137,8 +144,9 @@
       clearance=room;
     }
     header.classList.toggle('docked',past>0);
-    if(past<=0 || y>lastY+8) header.classList.remove('visible');
-    else if(y<lastY-12) header.classList.add('visible');
+    const visible=header.classList.contains('visible');
+    if(visible && (past<=0 || y>lastY+8))header.classList.remove('visible');
+    else if(!visible && past>0 && y<lastY-12)header.classList.add('visible');
     if(past<=0 || Math.abs(y-lastY)>12) lastY=y;
   }
   addEventListener('scroll',onScroll,{passive:true});
@@ -170,7 +178,7 @@
   const shelf=$('.shelf'), cards=$$('.dessert',shelf), viewer=$('.viewer'), large=$('img',viewer);
   const cycle=(index,n)=>(index+n)%n;
   const chapters=initChapters({$, $$});
-  let active=0;
+  let active=0, panelIntro;
   const menu=$('#menu');
   // Светлые буквы проявляются под глазурью. Скринридеры видят только сами вкладки.
   bar.setAttribute('aria-hidden','true');
@@ -351,6 +359,7 @@
     flowFrame=requestAnimationFrame(pour);
   }
   function select(index,animate=true) {
+    panelIntro?.cancel();
     active=index;
     groups.forEach((g,i)=>{
       tabs[i].setAttribute('aria-selected',String(index===i));
@@ -359,7 +368,7 @@
     });
     alignBar(animate);
     chapters.drink(index,animate);
-    if(animate) groups[index].animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+    if(animate) panelIntro=groups[index].animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
   }
   tabs.forEach((tab,i)=>{
     const g=groups[i];
@@ -394,8 +403,8 @@
   addEventListener('hashchange',()=>followHash());
   // Якорь цены ведёт к началу всего меню, включая заголовок и категории.
   function alignMenu(){
-    alignBar(false);
     const offset=$('.prices').getBoundingClientRect().top-menu.getBoundingClientRect().top;
+    alignBar(false);
     menu.style.setProperty('--panel-start',offset+'px');
   }
   const sizeWatch=new ResizeObserver(alignMenu);
@@ -447,8 +456,16 @@
       image.src='img/brand/cocoa-'+file;
     }
   });
+  // В раскрытой галерее соседние ряды начинают движение до входа в кадр.
+  // Во время открытия диалога действует общая пауза всех видимых превью.
+  const drifting=new IntersectionObserver(entries=>{
+    for(const entry of entries)entry.target.classList.toggle('out-of-view',!entry.isIntersecting);
+  },{rootMargin:'100px 0px'});
+  for(const card of cards)drifting.observe(card.parentElement);
+  drifting.observe($('.sugar-air'));
   const more=$('.more-sweets');
   let lastExpand;
+  const arrivals=[];
   // Если второе касание пришлось туда же, под пальцем уже может быть десерт.
   shelf.addEventListener('click',e=>{
     if(!lastExpand || !e.detail || e.timeStamp-lastExpand.time>340)return;
@@ -459,15 +476,18 @@
   more.addEventListener('click',e=>{
     const firstNew=matchMedia('(max-width:760px)').matches?5:7;
     const before=more.getBoundingClientRect().top;
+    for(const animation of arrivals)animation.cancel();
+    arrivals.length=0;
     const open=shelf.classList.toggle('open');
     more.setAttribute('aria-expanded',String(open));
     $('span',more).textContent=open?'Показать меньше':'Ещё десерты';
     if(open){
       lastExpand=e.detail ? {time:e.timeStamp,x:e.clientX,y:e.clientY} : null;
-      cards.slice(firstNew).forEach(warmSection);
-      cards.slice(firstNew).forEach((a,i)=>a.parentNode.animate([
+      const added=cards.slice(firstNew);
+      added.forEach(warmSection);
+      added.forEach((a,i)=>arrivals.push(a.parentNode.animate([
         {opacity:0,transform:'scale(.64)'},{opacity:1,transform:'scale(1.045)',offset:.7},{transform:'scale(1)'}
-      ],{delay:36*i,duration:540,easing:'cubic-bezier(.22,.69,.22,1)',fill:'backwards'}));
+      ],{delay:36*i,duration:540,easing:'cubic-bezier(.22,.69,.22,1)',fill:'backwards'})));
       if(!e.detail)cards[firstNew].focus({preventScroll:true});
       const item=cards[firstNew].parentElement;
       const top=item.offsetTop-item.offsetHeight/2+shelf.getBoundingClientRect().top;
@@ -650,7 +670,13 @@
   $('.close',viewer).addEventListener('click',dismissViewer);
   viewer.addEventListener('click',e=>{if(e.target===viewer)dismissViewer()});
   viewer.addEventListener('cancel',e=>{e.preventDefault();dismissViewer()});
+  const background=$$('.header, #about, #vitrina .shelf-head, #vitrina li, #vitrina .more-sweets, #vitrina .sugar-air i, #menu');
   function showPhoto(i) {
+    // Собираем видимые границы до изменения размеров и содержимого диалога.
+    const visible=background.filter(el=>{
+      const r=el.getBoundingClientRect();
+      return r.bottom>0 && r.top<innerHeight && r.width>0;
+    });
     current=cycle(i,cards.length);
     const name=captions[current], clip=clips[current];
     caption.textContent=name;
@@ -665,17 +691,11 @@
       updateSeek();
       reflect(movie,toggle,name);
     }else showImage();
-    const background=$$('.header, #about, #vitrina .shelf-head, #vitrina li, #vitrina .more-sweets, #vitrina .sugar-air i, #menu');
-    const visible=background.filter(el=>{
-      const r=el.getBoundingClientRect();
-      return r.bottom>0 && r.top<innerHeight && r.width>0;
-    });
     visible.forEach(el=>el.classList.add('viewer-behind'));
     viewer.showModal();
     // Фиксируем начальный кадр после выхода dialog из display:none.
     void veil.offsetWidth;
     viewer.classList.add('presented');
-    syncMovie();
     if(clip){
       const preview=$('video',cards[current]);
       if(preview.readyState>=1 && preview.currentTime>0)movie.currentTime=preview.currentTime;
@@ -776,8 +796,13 @@
     button.prepend(svg);
     button.classList.add('coated');
     if(!canTween)return;
-    const pour=active=>gsap.to(pool,{rise:active?1:.7,gloss:active ? .58 : 0,
-      duration:active ? .94 : .65,ease:'sine.inOut',overwrite:true,onUpdate:draw});
+    let hovered=false;
+    const pour=active=>{
+      if(hovered===active)return;
+      hovered=active;
+      gsap.to(pool,{rise:active?1:.7,gloss:active ? .58 : 0,
+        duration:active ? .94 : .65,ease:'sine.inOut',overwrite:true,onUpdate:draw});
+    };
     button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pour(true)});
     button.addEventListener('pointerleave',()=>pour(false));
     button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))pour(true)});
@@ -818,11 +843,15 @@
   const canvas=$('.object canvas');
   if(canTween){
     gsap.registerPlugin(ScrollTrigger);
-    if(touchLayout)ScrollTrigger.config({ignoreMobileResize:true,autoRefreshEvents:'none'});
+    // ResizeObserver, fonts.ready и load уже сводятся в один refreshLayout.
+    // Двойной глобальный refresh здесь заставлял повторно измерять все сцены.
+    ScrollTrigger.config({ignoreMobileResize:touchLayout,autoRefreshEvents:'none'});
   }
-  let deckMotion,carousel,transition,frame,activeArt=0,sceneVisible=false,drag=null;
+  let carousel,transition,activeArt=0,sceneVisible=false,drag=null;
+  const floats=[];
+  const shadow=$('.shadow',scene);
   let cup=null,drawing=false,loadStarted=false;
-  let pointer={x:0,y:0},lastFrame=0;
+  const pointer={x:0,y:0};
   const activeStage=()=>!document.hidden && sceneVisible && !$('dialog[open]');
   const prepared=new Map();
   function prepareArt(group){
@@ -850,17 +879,21 @@
   function initCup(){
     if(loadStarted||!window.makeCup||location.protocol==='file:') return;
     loadStarted=true;
-    firstScene.then(()=>makeCup(canvas)).then(obj=>{
-      cup=obj;
-      cup.pose(0,0);
-      canvas.parentElement.classList.add('model-ready');
+    function lost(){
+      if(!cup)return;
+      cup.canvas.parentElement.classList.remove('model-ready');
+      cup.dispose();
+      cup=null;
       sync();
-      canvas.addEventListener('webglcontextlost',()=>{cup=null;sync();canvas.parentElement.classList.remove('model-ready')});
+    }
+    firstScene.then(()=>makeCup(canvas,lost)).then(obj=>{
+      cup=obj;
+      cup.canvas.parentElement.classList.add('model-ready');
+      sync();
     }).catch(()=>{ /* Статичный рендер в разметке уже виден. */ });
   }
   function drawCup(time){
-    if(!cup || time-lastFrame<1/32) return;
-    lastFrame=time;
+    if(!cup)return;
     const t=time*.98;
     cup.pose(.2*Math.sin(t)+pointer.x*.67, .035*Math.cos(t*1.3)+pointer.y*.15);
   }
@@ -876,23 +909,31 @@
   }
   function settle(){
     if(transition) {transition.progress(1); transition.kill();transition=null}
-    if(deckMotion){deckMotion.revert();deckMotion=null}
+    for(const animation of floats)animation.cancel();
+    floats.length=0;
+  }
+  // Передаём повторяющиеся движения композитору. Та же синусоида, что
+  // в GSAP sine.inOut, с ошибкой интерполяции менее 0.00004 по прогрессу.
+  const sine=Array.from({length:129},(_,i)=>(1-Math.cos(Math.PI*i/128))/2);
+  const sineEase='linear('+sine.map(v=>v.toFixed(7)).join(',')+')';
+  const supportsCurve=CSS.supports('animation-timing-function',sineEase);
+  function floatLoop(el,pose,duration,delay=0){
+    const frames=supportsCurve?[pose(0),pose(1)]:sine.map(pose);
+    floats.push(el.animate(frames,{duration,delay,iterations:Infinity,
+      direction:'alternate',easing:supportsCurve?sineEase:'linear'}));
   }
   function floatCurrent(){
-    if(!canTween)return;
-    const current=groupsArt[activeArt];
-    deckMotion=gsap.context(()=>{
-      frame=gsap.timeline({paused:!activeStage()});
-      $$('.layer .float',current).forEach((el,k)=>{
-        const alt=k%2?-1:1;
-        const main=el.closest('.object,.pastry');
-        const fluid=el.closest('.spray,.foam');
-        frame.to(el,{rotation:'+='+(alt*(main?5.8:fluid?13:44)),yPercent:alt*(main?4.8:fluid?2:24),
-          xPercent:alt*(main?2:fluid?1:13),ease:'sine.inOut',yoyo:true,
-          repeat:-1,duration:2.08+(k%4)*.43},k*.12);
-      });
-      frame.to('.shadow',{scaleX:.79,opacity:.46,duration:2.54,yoyo:true,repeat:-1,ease:'sine.inOut'},0);
+    const layers=$$('.layer .float',groupsArt[activeArt]);
+    const angles=layers.map(el=>parseFloat(getComputedStyle(el).getPropertyValue('--angle'))||0);
+    layers.forEach((el,k)=>{
+      const sign=k%2?-1:1;
+      const main=el.closest('.object,.pastry'),fluid=el.closest('.spray,.foam');
+      const spin=sign*(main?5.8:fluid?13:44);
+      const dx=sign*(main?2:fluid?1:13),dy=sign*(main?4.8:fluid?2:24);
+      floatLoop(el,t=>({transform:'translate('+(dx*t)+'%,'+(dy*t)+'%) rotate('+(angles[k]+spin*t)+'deg)'}),
+        2080+(k%4)*430,k*120);
     });
+    floatLoop(shadow,t=>({transform:'scaleX('+(1-.21*t)+')',opacity:.8-.34*t}),2540);
   }
   function changeArt(index,dir=1,enter=false){
     index=cycle(index,groupsArt.length);
@@ -913,7 +954,14 @@
     }
     const tl=transition=gsap.timeline({defaults:{ease:'power3.out'},onComplete:()=>{
       if(prev!==next) prev.classList.remove('current');
-      gsap.set([...$$('.arrival',prev),...$$('.arrival',next)],{clearProps:'transform,opacity,visibility'});
+      // clearProps перечитывает матрицу после каждого сброса. Возвращаем
+      // нейтральную позу группе и убираем только наши inline-свойства.
+      const layers=prev===next?$$('.arrival',next):[...$$('.arrival',prev),...$$('.arrival',next)];
+      gsap.set(layers,{xPercent:0,yPercent:0,rotation:0,scale:1,opacity:1});
+      for(const layer of layers){
+        layer.style.removeProperty('transform');
+        layer.style.removeProperty('opacity');
+      }
     }});
     next.classList.add('current');
     if(prev!==next) {
@@ -971,9 +1019,12 @@
     if(run!==drawing){
       drawing=run;
       if(run)gsap.ticker.add(drawCup);
-      else gsap.ticker.remove(drawCup);
+      else {gsap.ticker.remove(drawCup);cup?.pause()}
     }
-    frame?.paused(stop);
+    for(const animation of floats){
+      if(stop && animation.playState!=='paused')animation.pause();
+      else if(!stop && animation.playState==='paused')animation.play();
+    }
     if(transition && transition.progress()<1)transition.paused(!stage);
     carousel?.paused(stop || scene.matches(':focus-visible'));
   }
@@ -1038,6 +1089,7 @@
     resize.observe($('.choices'));
     if(!touchLayout)resize.observe($('.prices'));
     document.fonts.ready.then(refreshLayout);
-    if(touchLayout && document.readyState!=='complete')window.addEventListener('load',refreshLayout,{once:true});
+    if(document.readyState!=='complete')window.addEventListener('load',refreshLayout,{once:true});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLayout()});
   }
 })();

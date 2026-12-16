@@ -102,6 +102,8 @@
   .moving .showcase .bubbles.alive .sugar-air i { animation:fizz 4.7s ease-in-out -1s infinite }
   .moving .showcase .bubbles.alive .sugar-air i:nth-child(3n) { animation-duration:6.6s; animation-delay:-2.3s }
   .moving .showcase .bubbles.alive .sugar-air i:nth-child(even) { animation-direction:reverse; animation-delay:-3.2s }
+  .moving .showcase .bubbles.alive .rail li.out-of-view .frame,
+  .moving .showcase .bubbles.alive .sugar-air.out-of-view i { animation-play-state:paused }
   @keyframes buoy { 0%,100% {translate:0 -.86%} 50% {translate:0 .86%} }
   @keyframes fizz { 0%,100% {translate:0 -16%} 50% {translate:-15% 23%} }
 }

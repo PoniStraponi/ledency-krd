@@ -4,10 +4,15 @@ window.initChapters = function ({$, $$}) {
 
   const enrolled = $$('.about,.shelf-head,.bubbles,.menu,.ways-layout,.visit,footer');
   const about = $('.about');
-  const animate = (el,frames,options) => {
-    el.getAnimations().filter(a=>!a.animationName).forEach(a=>a.cancel());
-    el.animate(frames,{duration:650,easing:'cubic-bezier(.2,.82,.22,1)',...options});
-  };
+  // Храним только запущенные нами эффекты. Чтение getAnimations() между
+  // записями в DOM заставляло браузер многократно пересчитывать стили.
+  const effects=new WeakMap();
+  function animate(el,frames,options){
+    effects.get(el)?.cancel();
+    const effect=el.animate(frames,{duration:650,easing:'cubic-bezier(.2,.82,.22,1)',...options});
+    effects.set(el,effect);
+    return effect;
+  }
 
   const onscreen=new IntersectionObserver(entries=>{
     for(const entry of entries){
@@ -22,8 +27,12 @@ window.initChapters = function ({$, $$}) {
     const angles=[0,13,-9.6,6.6,-4.5,2.7,-1.5,.65,0];
     animate(swing,angles.map(a=>({transform:'rotate('+(dir*a)+'deg)',easing:'ease-in-out'})),{duration:4550,easing:'linear'});
   }
+  $('.motes',about).addEventListener('transitionend',event=>{
+    if(event.propertyName==='opacity' && about.classList.contains('dim'))about.classList.add('lights-out');
+  });
   light.addEventListener('click',()=>{
     const dim=about.classList.toggle('dim');
+    if(!dim)about.classList.remove('lights-out');
     light.setAttribute('aria-pressed',String(dim));
     light.title=dim?'Зажечь свет':'Приглушить свет';
     light.setAttribute('aria-label',light.title);
@@ -33,24 +42,26 @@ window.initChapters = function ({$, $$}) {
 
   const shelf=$(".shelf");
   const blends=$$('.blend');
-  let chosen=0;
+  const pieces=blends.map(blend=>$$('.piece',blend));
+  const rows=$$('.mgroup').map(group=>$$('tbody tr',group));
+  let chosen=0, outgoing=null;
   function drink(index,effect){
     const dir=index<chosen?-1:1;
     const old=blends[chosen],current=blends[index];
+    outgoing?.cancel();
+    for(const el of pieces[chosen])effects.get(el)?.cancel();
+    for(const row of rows[chosen])effects.get(row)?.cancel();
+    old.classList.remove('selected');
+    current.classList.add('selected');
     chosen=index;
-    for(const el of blends){
-      el.classList.toggle('selected',current===el);
-      el.getAnimations({subtree:true}).filter(a=>!a.animationName).forEach(a=>a.cancel());
-    }
     if(!effect||old===current)return;
-    animate(old,[{visibility:'visible',opacity:1,transform:'rotate(0) scale(1)'},{visibility:'visible',opacity:0,transform:'rotate('+(-dir*28)+'deg) scale(.67)'}],{duration:310});
-    $$('.piece',current).forEach((piece,i)=>{
+    outgoing=animate(old,[{visibility:'visible',opacity:1,transform:'rotate(0) scale(1)'},{visibility:'visible',opacity:0,transform:'rotate('+(-dir*28)+'deg) scale(.67)'}],{duration:310});
+    pieces[index].forEach((piece,i)=>{
       const spin=i===0?102:i===1?32:52;
       animate(piece,[{transform:'rotate('+(dir*spin)+'deg) scale(.43) translateY('+(i%2?34:-25)+'%)',opacity:0},
         {opacity:1,offset:.46},{transform:'none',opacity:1}],{fill:'backwards',delay:90+i*36,duration:740,easing:'cubic-bezier(.18,.91,.26,1.15)'});
     });
-    const rows=$$('.mgroup')[index].querySelectorAll('tbody tr');
-    rows.forEach((tr,i)=>animate(tr,[{opacity:.42,transform:'translateX('+(12*dir)+'px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*28,fill:'backwards'}));
+    rows[index].forEach((tr,i)=>animate(tr,[{opacity:.42,transform:'translateX('+(12*dir)+'px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*28,fill:'backwards'}));
   }
   const prints=$$('.ways-photo picture'), stack=$('.ways-photo .photos');
   function shuffle(i){
@@ -68,13 +79,16 @@ window.initChapters = function ({$, $$}) {
     const scrub=trigger=>({trigger,start:'top bottom',end:'bottom top',scrub:.58});
     const once=(trigger,start='top 88%')=>({trigger,start,once:true});
     // Двигаем фотографии вместе с круглыми рамками, сохраняя маски в Safari.
-    for(const [selector,depth] of [['.interior',-1.6],['.beans',12],['.window-seat',-9]]){
-      gsap.fromTo(about.querySelector(selector),{'--parallax':depth+'%'},
-        {'--parallax':-depth+'%',ease:'none',scrollTrigger:scrub(about)});
-    }
+    // Одинаковая дистанция прокрутки у всех кругов и наклейки.
+    // translate отделён от transform появления фотографий в Safari.
+    const circles=['.interior','.beans','.window-seat'].map(sel=>$(sel,about));
+    const depth=[-1.6,12,-9];
+    const parallax=gsap.timeline({scrollTrigger:scrub(about)});
+    parallax.fromTo(circles,{translate:i=>'0% '+depth[i]+'%'},
+      {translate:i=>'0% '+(-depth[i])+'%',ease:'none'},0);
+    parallax.fromTo('.collage .stamp',{rotation:-75},{rotation:48,yPercent:-17,ease:'none'},0);
     gsap.from('.story h2 span',{yPercent:34,opacity:.08,rotate:3,stagger:.13,duration:1,ease:'power3.out',scrollTrigger:once('.story h2')});
     gsap.from('.pendant',{yPercent:-104,duration:1.15,ease:'back.out(1.05)',scrollTrigger:once(about),onComplete:()=>{if(about.classList.contains('alive'))nudge(1)}});
-    gsap.fromTo('.collage .stamp',{rotation:-75},{rotation:48,yPercent:-17,ease:'none',scrollTrigger:scrub(about)});
     gsap.fromTo('.sweets .piece span',{yPercent:i=>i%2?70:-60,rotation:i=>i%2?-25:36},{yPercent:i=>i%2?-70:60,rotation:i=>i%2?45:-30,scrollTrigger:scrub('.shelf-head'),ease:'none'});
     gsap.from('.bubbles .rail li:nth-child(-n+7)',{opacity:0,scale:.64,stagger:{each:.054,from:'center'},duration:.86,ease:'back.out(1.38)',scrollTrigger:once(shelf,'top 94%')});
     gsap.from('.sugar-air i',{scale:0,stagger:.046,duration:.86,ease:'back.out(1.7)',scrollTrigger:once(shelf,'top 88%')});
@@ -88,9 +102,10 @@ window.initChapters = function ({$, $$}) {
     const tilt=$('.bar-tilt');
     const spin=gsap.quickTo(tilt,'rotation',{duration:.98,ease:'power2.out'});
     const pitch=gsap.quickTo(tilt,'yPercent',{duration:.75,ease:'power2.out'});
+    const layout=$('.menu-layout');
     const track=e=>{
       if(e.pointerType==='touch')return;
-      const r=$('.menu-layout').getBoundingClientRect();
+      const r=layout.getBoundingClientRect();
       spin(18*((e.clientX-r.left)/r.width-.5));pitch(9*((e.clientY-r.top)/r.height-.5));
     };
     const reset=()=>{spin(0);pitch(0)};

@@ -18,27 +18,63 @@
     const [,shadow,body,clear]=berries[which];
     const table=new Uint32Array(65536);
     const bell=x=>Math.exp(-x*x);
+    // У однокоординатных составляющих блика всего 256 разных значений.
+    const axis=Array.from({length:256},(_,i)=>{
+      const a=(i-128)/127;
+      return {a, bounceX:bell((a-.17)/.64),bounceY:bell((a-.59)/.34),
+        softY:bell((a+.3)/.19),fineY:bell((a+.27)/.19),edgeX:bell((a-.02)/.23),
+        sideX:.73*bell((a-.57)/.071),sideY:bell((a-.1)/.32),
+        rimY:.43*bell((a-.72)/.06),rimX:bell((a-.21)/.35),
+        glowX:.13*bell((a+.22)/.23),glowY:bell((a+.33)/.27)};
+    });
+    const highlight=[255,246,233];
     for(let i=0;i<65536;i++){
-      const u=((i&255)-128)/127,v=((i>>8)-128)/127;
+      const x=axis[i&255],y=axis[i>>8],u=x.a,v=y.a;
       const z=sqrt(max(0,1-u*u-v*v));
       const key=unit(.64*z-.45*u-.58*v);
-      const bounce=bell((v-.59)/.34)*bell((u-.17)/.64);
-      const lit=unit(.23+.75*key+.27*bounce-(1-z)**3*.32);
-      const glaze=1.48*bell((u+.32+v*.19)/.081)*bell((v+.3)/.19)
-        +.85*bell((u+.44+v*.2)/.027)*bell((v+.27)/.19)
-        +1.25*bell((v+.46-.16*u)/.044)*bell((u-.02)/.23)
-        +.73*bell((u-.57)/.071)*bell((v-.1)/.32)
-        +.43*bell((v-.72)/.06)*bell((u-.21)/.35)
-        +.13*bell((u+.22)/.23)*bell((v+.33)/.27)+.22*(1-z)**3;
+      const bounce=y.bounceY*x.bounceX,edge=(1-z)**3;
+      const lit=unit(.23+.75*key+.27*bounce-edge*.32);
+      const glaze=unit(1.48*bell((u+.32+v*.19)/.081)*y.softY
+        +.85*bell((u+.44+v*.2)/.027)*y.fineY
+        +1.25*bell((v+.46-.16*u)/.044)*x.edgeX
+        +x.sideX*y.sideY+y.rimY*x.rimX+x.glowX*y.glowY+.22*edge);
+      const clarity=.64*bounce+.23*key**5;
       let c=0;
       for(let j=0;j<3;j++){
-        const hue=mix(mix(shadow[j],body[j],lit),clear[j],.64*bounce+.23*key**5);
-        c|=Math.round(mix(hue,[255,246,233][j],unit(glaze)))<<(8*j);
+        const hue=mix(mix(shadow[j],body[j],lit),clear[j],clarity);
+        c|=Math.round(mix(hue,highlight[j],glaze))<<(8*j);
       }
       table[i]=c;
     }
     return colors[which]=table;
   }
+  // Таблицы всех четырёх вкусов готовятся вне главного потока, пока
+  // появляются буквы. Путь без Worker вычисляет только запрошенный вкус.
+  if(typeof document==='undefined'){
+    const tables=berries.map((_,i)=>lighting(i));
+    self.postMessage(tables,tables.map(t=>t.buffer));
+    self.close();
+    return;
+  }
+  const source=document.currentScript?.src;
+  let warming=false;
+  function warmLighting(){
+    if(warming || !source || !window.Worker || berries.every((_,i)=>colors[i]))return;
+    try {
+      const worker=new Worker(source);
+      warming=true;
+      worker.onmessage=({data})=>{
+        data.forEach((table,i)=>{colors[i]=table});
+        warming=false;
+      };
+      worker.onerror=event=>{
+        event.preventDefault();
+        worker.terminate();
+        warming=false;
+      };
+    } catch { /* Доступ к Worker может быть ограничен политикой браузера. */ }
+  }
+
   function random(seed){
     let state=seed|0;
     return ()=>{state=state*16807%2147483647;return state/2147483647};
@@ -82,7 +118,8 @@
     const drift=dir*(1.9+rand()*3.6);
     const width=6.7+rand()*2.1,speed=.85+rand()*.36;
     const span=[45,32,55,43,35,39,42][id];
-    let last,settled=false;
+    // По мере роста капли расширяем область расчёта и загрузки пикселей.
+    let left=w,right=0,top=h,last=0,settled=false;
     function stamp(ctx,x,y){
       ctx.save();
       ctx.shadowOffsetY=3;ctx.shadowOffsetX=1;ctx.shadowBlur=5;ctx.shadowColor='#220000bd';
@@ -93,6 +130,10 @@
       if(r<.1||b<.1)return;
       x=(x+ox)*scale;y=(y+oy)*scale;r*=scale;b*=scale;
       const bottom=min(h-2,Math.ceil(y+b));
+      const extent=r+abs(skew)*scale;
+      left=min(left,max(2,Math.floor(x-extent)));
+      right=max(right,min(w-2,Math.ceil(x+extent)));
+      top=min(top,max(2,Math.floor(y-b)));
       last=max(last,bottom);
       for(let j=max(2,Math.floor(y-b));j<bottom;j++){
         const d=(j-y)/b,rr=r*r*(1-d*d);
@@ -108,13 +149,12 @@
     }
     return function draw(ctx,x,y,t,soft){
       if(t<.12)return;
-      if(settled)return stamp(ctx,x,y);
+      if(settled){stamp(ctx,x,y);return true}
       t=(t-.12)*speed;
       const swell=ease(t/.48),fall=unit((t-.18)/2.75);
       const tip=span*(soft?.6:1)*(.22*fall+.78*(1-(1-fall)**2.4))*swell;
       const r=width*swell;
       const bend=q=>drift*ease(q/26)+1.2*sin(q*.18+seed);
-      last=1;
       z.fill(0);dst.fill(0);
       // Широкая складка на изломе, тонкий след и тяжёлый выпуклый край.
       mound(-4*dir,1.8,r*1.03,r*.74,dir*1.6);
@@ -122,8 +162,8 @@
       mound(8*dir,1,r*.48,r*.78,-dir);
       const end=tip+r*.44;
       for(let k=0;k<end;k+=.64){
-        const f=k/end,bulge=.24*cos(k*.22+seed)*sin(f*PI);
-        const a=r*(.69+.34*(1-f)**4+.26*f**4-.28*fall*sin(f*PI)+bulge*.46);
+        const f=k/end,wave=sin(f*PI),bulge=.24*cos(k*.22+seed)*wave;
+        const a=r*(.69+.34*(1-f)**4+.26*f**4-.28*fall*wave+bulge*.46);
         mound(bend(k),k,a,a*1.32);
       }
       mound(bend(end),end,r*(.94+.10*fall),r*(1.14+.27*fall),-1.6*dir);
@@ -134,14 +174,14 @@
         mound(ax-dir,ay,r*.53,r*.72);
       }
       const scroll=90-1.3*tip,off=scroll|0,f=scroll-off;
-      for(let j=2;j<last;j++){
-        for(let i=j*w+2;i<(j+1)*w-2;i++){
+      for(let j=top;j<last;j++){
+        for(let i=j*w+left;i<j*w+right;i++){
           if(!z[i])continue;
           const k=i+off*w;
           z[i]+=min(1,z[i]*.16)*mix(noise[k],noise[k+w],f);
         }
       }
-      for(let i=w+1;i<w*last;i++){
+      for(let j=top;j<last;j++)for(let i=j*w+left;i<j*w+right;i++){
         const h=z[i];
         if(!h)continue;
         const u=(z[i-1]-z[i+1])*.38,v=(z[i-w]-z[i+w])*.39;
@@ -155,9 +195,10 @@
         const blue=min(red*.91,255,(c>>16)+light*13);
         dst[i]=red|(green<<8)|(blue<<16)|(min(255,h*124)<<24);
       }
-      g.putImageData(pixels,0,0);
+      if(last>top)g.putImageData(pixels,0,0,left,top,right-left,last-top);
       settled=fall===1;
       stamp(ctx,x,y);
+      return settled;
     }
   }
 
@@ -260,6 +301,9 @@
         const angle=(k+rand()*.7)*PI/3,r=.62+.5*rand();
         return [r*cos(angle),r*sin(angle)];
       });
+      const [a,b,c,d,e,f]=corners;
+      const body=path(corners),sideFace=path([a,b,c,[.14,-.07],f]);
+      const light=path([c,d,e,[-.5,-.4]]),shade=path([d,c,[.14,-.07]]);
       return t=>{
         const dt=t-wait;
         if(dt<0||dt>.72)return;
@@ -267,14 +311,14 @@
         g.translate(side*5+vx*dt,-vy*dt+dt*dt*240);
         g.rotate(dt*spin);g.scale(size,size*(.58+.47*cos(dt*spin*2)));
         g.globalAlpha=1-ease((dt-.31)/.36);
-        polygon(g,'#602612',...corners);
-        polygon(g,'#a1532c',corners[0],corners[1],corners[2],[.14,-.07],corners[5]);
-        polygon(g,'#da8851',corners[2],corners[3],corners[4],[-.5,-.4]);
-        polygon(g,'#361608',corners[3],corners[2],[.14,-.07]);
+        g.fillStyle='#602612';g.fill(body);
+        g.fillStyle='#a1532c';g.fill(sideFace);
+        g.fillStyle='#da8851';g.fill(light);
+        g.fillStyle='#361608';g.fill(shade);
         g.restore();
       };
     });
-    return function draw(t){
+    function draw(t){
       g.save();
       g.translate(x,y);
       const alpha=1-ease((t-3.85)/.96);
@@ -284,31 +328,48 @@
         g.drawImage(crust,-56,-56,112,112);g.restore();
       }else g.drawImage(crust,-56,-56,112,112);
       for(const drawPiece of pieces)drawPiece(t);
-      liquid(g,0,2,t,soft);
+      const settled=liquid(g,0,2,t,soft);
       g.restore();
+      return settled;
     }
+    return {x,y,draw};
   }
   window.ledencyFilling=function(l,{soft}){
     const {g,image,cut,el}=l;
     const active=new Map();
     const keys=[];
-    let frame=0;
-    function paint(now){
-      frame=0;
+    let frame=0,stillUntil=0;
+    // Перерисовываем только область надломов. В запас попадают скол
+    // (56 ед.), траектории крошек, вся капля и её тень. При повторном
+    // нажатии сохраняем и старые границы, чтобы убрать предыдущий след.
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    function restore(){
+      if(left>=right)return;
+      g.save();g.beginPath();g.rect(left,top,right-left,bottom-top);g.clip();
       g.clearRect(-52,-52,904,274);
       g.drawImage(image,0,0,800,170);
+      g.restore();
+    }
+    function paint(now){
+      // Когда стекли все капли, сохраняем последний кадр до начала
+      // первого затухания. Новый надлом сразу снимает эту паузу.
+      if(now<stillUntil){frame=requestAnimationFrame(paint);return}
+      frame=0;
+      restore();
+      stillUntil=Infinity;
       for(const [key,job] of active){
         const age=max(0,(now-job.at)/1000);
         if(age>=4.82)active.delete(key);
-        else job.draw(age);
+        else stillUntil=job.draw(age)?min(stillUntil,job.at+3850):0;
       }
       if(active.size)frame=requestAnimationFrame(paint);
-      else reset();
+      else clearBounds();
     }
+    function clearBounds(){left=top=Infinity;right=bottom=-Infinity}
     function reset(){
       if(frame)cancelAnimationFrame(frame);
-      frame=0;active.clear();
-      g.clearRect(-52,-52,904,274);g.drawImage(image,0,0,800,170);
+      frame=0;stillUntil=0;active.clear();
+      restore();clearBounds();
     }
     for(let i=0;i<7;i++){
       const button=document.createElement('button');
@@ -333,12 +394,16 @@
         const rect=button.getBoundingClientRect();
         const cx=e.detail?unit((e.clientX-rect.left)/rect.width):.52;
         const cy=e.detail?unit((e.clientY-rect.top)/rect.height):.54;
-        const draw=crack(l,i,mix(cut[i],cut[i+1],cx),cy*135,soft);
+        const {x,y,draw}=crack(l,i,mix(cut[i],cut[i+1],cx),cy*135,soft);
+        left=min(left,x-76);right=max(right,x+76);
+        top=min(top,y-68);bottom=max(bottom,y+136);
         active.set(i,{draw,at:performance.now()});
+        stillUntil=0;
         if(!frame)frame=requestAnimationFrame(paint);
       });
       keys.push(button);el.append(button);
     }
     return {reset,clear(){reset();keys.forEach(k=>k.remove())}};
   };
+  window.ledencyFilling.prepare=warmLighting;
 })();

@@ -42,6 +42,7 @@
       // Одна смена за проход. Точка возврата чуть ниже, чтобы от лёгкого
       // движения пальца в обратную сторону кадры не сменяли друг друга.
       let pinned=null,visible=false,phase=-1,frame=0,travel=1;
+      let stickyTop=0, previousHeight=0;
       function display(next,immediate=false){
         changed=next;
         accessible();
@@ -53,7 +54,9 @@
       function paint(){
         frame=0;
         if(!visible||!pinned||document.hidden)return;
-        const progress=(box.getBoundingClientRect().top-stage.getBoundingClientRect().top)/travel;
+        // В начале и конце sticky браузер ограничивает смещение
+        // интервалом 0…travel. Для обоих порогов достаточно одной координаты.
+        const progress=(stickyTop-stage.getBoundingClientRect().top)/travel;
         const side=progress>(phase===1?.4:.52)?1:0;
         if(phase===side)return;
         const entered=phase===-1;
@@ -62,7 +65,7 @@
         if(entered&&!side)show.restart();
       }
       function schedule(){
-        if(!frame&&visible&&pinned)frame=requestAnimationFrame(paint);
+        if(!frame&&visible&&pinned&&!document.hidden)frame=requestAnimationFrame(paint);
       }
       // В невысоком окне каждый кадр входит в экран самостоятельно.
       let invitationIn;
@@ -83,7 +86,10 @@
       },{rootMargin:'-65px 0px 0px'});
       function fit(){
         const h=Math.max(intro.offsetHeight,invite.offsetHeight);
-        stage.style.setProperty('--cinema-height',h+'px');
+        if(h!==previousHeight){
+          stage.style.setProperty('--cinema-height',h+'px');
+          previousHeight=h;
+        }
         const available=parseFloat(root.style.getPropertyValue('--page-height'))||window.innerHeight;
         const canHold=h+110<=available;
         if(canHold!==pinned){
@@ -104,6 +110,8 @@
           }
           accessible();
         }
+        if(!pinned)return;
+        stickyTop=parseFloat(getComputedStyle(box).top)||0;
         travel=Math.max(1,stage.offsetHeight-box.offsetHeight);
         schedule();
       }
