@@ -111,7 +111,7 @@ img,video { max-width:100%; height:auto }
 button,a { color:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
 a { text-decoration:none }
 button { border:0; padding:0; background:none; font:inherit; cursor:pointer }
-button:active,.button:active { scale:.97; transition-duration:.11s }
+button:active:where(:not(.coated)),.button:active:where(:not(.coated)) { scale:.97; transition-duration:.11s }
 button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline:2px solid currentColor; outline-offset:4px }
 button { transition:scale .16s var(--ease), background-color .25s, color .25s }
 [hidden],.no-js .only-js,dialog:not([open]) { display:none!important }
@@ -148,7 +148,7 @@ h2 { font-size:clamp(3.75rem,7.7vw,9.25rem); font-family:var(--title); text-wrap
 /* Глазурь повторяет контур активной вкладки меню. */
 .button.coated, .load-map.coated {
   isolation:isolate; overflow:visible; background:transparent; color:var(--paper);
-  box-shadow:none; transition:scale .52s var(--ease),color .42s
+  box-shadow:none; transition:color .42s
 }
 .button.coated { position:relative }
 .primary.coated { color:var(--peach) }
@@ -158,12 +158,14 @@ h2 { font-size:clamp(3.75rem,7.7vw,9.25rem); font-family:var(--title); text-wrap
 :is(#about,#visit) .chocolate-shell { filter:drop-shadow(0 .15em .16em #20080085) }
 .chocolate-shell {
   position:absolute; inset:0; z-index:-1; width:100%; height:100%; overflow:visible;
-  pointer-events:none; filter:drop-shadow(0 .09em .08em #61230535)
+  pointer-events:none; filter:drop-shadow(0 .09em .08em #61230535);
+  transform-origin:center; transition:transform .65s ease-in-out
 }
 @media (hover:hover) {
-  .button.coated:hover, .load-map.coated:hover { color:var(--cream); scale:1.027; background:transparent; box-shadow:none }
+  .button.coated:hover, .load-map.coated:hover, .showcase .more-sweets.coated:hover { color:var(--cream) }
+  .coated:hover .chocolate-shell { transform:scale(1.027); transition-duration:.94s }
 }
-.button.coated:active, .load-map.coated:active { scale:.975; transition-duration:.14s }
+.coated:active .chocolate-shell { transform:scale(.975); transition-duration:.14s }
 .chocolate-trail {
   position:absolute; pointer-events:none; width:100%; height:.58em; left:0;
   top:calc(50% + .72em); overflow:visible; transform-origin:right;
@@ -352,13 +354,13 @@ details p { padding:0 2.2em 1.4em .25em; max-width:38em; text-wrap:pretty }
 .fine p { max-width:72ch }
 .motion { min-height:44px }
 @media (hover:hover) and (pointer:fine) {
-  .button:hover { background:#fff2cf; scale:1.035; box-shadow:0 10px 24px #41231233 }
+  .button:not(.coated):hover { background:#fff2cf; scale:1.035; box-shadow:0 10px 24px #41231233 }
   .text-link:hover { text-underline-offset:.4em }
   .drawer .phone:hover::after { transform-origin:left; transform:scaleX(1) }
   .hero-foot a:hover,.channels a:hover,.maps a:hover,.tabs a:hover { color:var(--peach) }
   .dessert:hover .zoom { opacity:1 }
   .dessert:hover img,.dessert:hover video { transform:scale(1.07) }
-  .round:hover,.load-map:hover { color:var(--paper); background:var(--ink) }
+  .round:hover,.load-map:not(.coated):hover { color:var(--paper); background:var(--ink) }
   dialog .round:hover,.close:hover,.copy:hover,.burger:hover { color:var(--ink); background:var(--cream) }
   summary:hover { color:#a8501a }
 }
