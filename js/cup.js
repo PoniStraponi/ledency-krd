@@ -14,7 +14,7 @@
 
   // Подменяем холст только после первого удачного кадра. Если GPU недоступен
   // в worker, исходный canvas всё ещё может получить обычный WebGL-контекст.
-  async function threaded(canvas,sources,width,onLost){
+  async function threaded(canvas,sources,width,onLost,meter){
     const textures=await Promise.all(sources.map(c=>createImageBitmap(c)));
     const output=canvas.cloneNode(false);
     let worker,timer,busy=false,pending=null;
@@ -23,7 +23,7 @@
       worker.postMessage(pose);
     }
     try {
-      worker=new Worker(new URL('cup-worker.js?v=21',base),{type:'module'});
+      worker=new Worker(new URL('cup-worker.js?v=22',base),{type:'module'});
       const surface=output.transferControlToOffscreen();
       const ready=new Promise((resolve,reject)=>{
         timer=setTimeout(()=>reject(new Error('Cup worker stalled')),8000);
@@ -38,6 +38,7 @@
       worker.onerror=onLost;
       worker.onmessage=({data})=>{
         if(data==='lost')return onLost();
+        if(meter && data==='drawn')meter.draws++;
         if(pending){
           send(pending);
           pending=null;
@@ -65,17 +66,17 @@
     }
   }
 
-  window.makeCup=async function(canvas,onLost){
+  window.makeCup=async function(canvas,onLost,meter){
     const sources=await Promise.all(design.map(texture));
     const pixels=size=>Math.max(300,Math.min(800,4*Math.ceil(size*Math.min(devicePixelRatio,1.55)/4)));
     let width=pixels(canvas.clientWidth),model;
     if(window.Worker && canvas.transferControlToOffscreen && window.createImageBitmap){
-      try {model=await threaded(canvas,sources,width,onLost)}
+      try {model=await threaded(canvas,sources,width,onLost,meter)}
       catch { /* Встроенный браузер может разрешать WebGL только в документе. */ }
     }
     if(!model){
-      const {createCup}=await import(new URL('cup-render.js?v=21',base));
-      model=createCup(canvas,sources,width);
+      const {createCup}=await import(new URL('cup-render.js?v=22',base));
+      model=createCup(canvas,sources,width,meter);
       canvas.addEventListener('webglcontextlost',onLost,{once:true});
     }
     const resize=new ResizeObserver(([entry])=>{width=pixels(Math.round(entry.contentRect.width))});

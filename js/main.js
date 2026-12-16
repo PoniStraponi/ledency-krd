@@ -851,6 +851,10 @@
   const floats=[];
   const shadow=$('.shadow',scene);
   let cup=null,drawing=false,loadStarted=false;
+  // Отдельная локальная проверка на реальном экране. В обычной версии
+  // дополнительный модуль не загружается и ещё один цикл кадров не нужен.
+  const meter=new URLSearchParams(location.search).get('fps')==='1'?{draws:0}:null;
+  if(meter)import('./frame-meter.js?v=22').then(({startMeter})=>startMeter(meter,()=>drawing));
   const pointer={x:0,y:0};
   const activeStage=()=>!document.hidden && sceneVisible && !$('dialog[open]');
   const prepared=new Map();
@@ -886,7 +890,7 @@
       cup=null;
       sync();
     }
-    firstScene.then(()=>makeCup(canvas,lost)).then(obj=>{
+    firstScene.then(()=>makeCup(canvas,lost,meter)).then(obj=>{
       cup=obj;
       cup.canvas.parentElement.classList.add('model-ready');
       sync();
@@ -1047,24 +1051,21 @@
       }
       const aimX=gsap.quickTo(pointer,'x',{duration:.72,ease:'power3.out'});
       const aimY=gsap.quickTo(pointer,'y',{duration:.72,ease:'power3.out'});
-      const movers=$$('.composition').map((el,i)=>({
+      const movers=$$('.composition').map(el=>({
         x:gsap.quickTo(el,'x',{duration:.72,ease:'power3.out'}),
         y:gsap.quickTo(el,'y',{duration:.72,ease:'power3.out'}),
         spin:gsap.quickTo(el,'rotation',{duration:.92,ease:'power3.out'})
       }));
-      function shift(e){
-        if(e.pointerType==='touch'&&!drag)return;
+      const stopFollowing=chapters.followPointer(hero,e=>{
         const rect=scene.getBoundingClientRect();
         const norm=v=>Math.max(-1,Math.min(1,v));
         const dx=e.type==='pointerleave'?0:norm(2*(e.clientX-rect.left)/rect.width-1);
         const dy=e.type==='pointerleave'?0:norm(2*(e.clientY-rect.top)/rect.height-1);
         aimX(dx);aimY(dy);
-        movers.forEach((m,i)=>{
+        movers.forEach(m=>{
           m.x(dx*rect.width*.022);m.y(dy*rect.height*.02);m.spin(dx*4-dy*1.5);
         });
-      }
-      hero.addEventListener('pointermove',shift,{passive:true});
-      hero.addEventListener('pointerleave',shift);
+      },()=>!!drag);
       const cover=gsap.timeline({scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:.56},
         defaults:{duration:1,ease:'none'}});
       cover.to('.stage',{yPercent:21,rotation:18,scale:.8},0)
@@ -1072,8 +1073,7 @@
       const closeChapters=chapters.reveal();
       gsap.from('.guest-quotes figure',{opacity:0,y:30,scale:.88,stagger:.13,duration:.72,ease:'back.out(1.38)',scrollTrigger:{trigger:'.guest-quotes',start:'top 94%',once:true}});
       return ()=>{
-        hero.removeEventListener('pointermove',shift);
-        hero.removeEventListener('pointerleave',shift);
+        stopFollowing();
         gsap.ticker.remove(drawCup);
         drawing=false;
         closeChapters();

@@ -1,4 +1,4 @@
-import {createCup} from './cup-render.js?v=21';
+import {createCup} from './cup-render.js?v=22';
 
 let cup;
 self.onmessage=({data})=>{

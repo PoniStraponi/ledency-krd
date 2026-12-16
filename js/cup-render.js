@@ -1,8 +1,9 @@
 import * as T from './lib/three.module.min.js';
 
 // Одна модель, одни материалы и одно разрешение для обоих путей рендеринга.
-export function createCup(canvas, sources, width) {
-  const options={alpha:true,antialias:true,powerPreference:'low-power'};
+export function createCup(canvas, sources, width, meter) {
+  // Браузер выбирает графический адаптер с учётом экрана и питания.
+  const options={alpha:true,antialias:true,powerPreference:'default'};
   const gl=canvas.getContext('webgl2',options)||canvas.getContext('webgl',options);
   if(!gl)throw new Error('WebGL unavailable');
   const [print,label]=sources.map(source=>{
@@ -135,6 +136,7 @@ export function createCup(canvas, sources, width) {
     }
     cup.rotation.set(.193+pitch,yaw,0,'XYZ');
     render.render(scene,camera);
+    if(meter)meter.draws++;
   }
   pose(0,0,width);
   return {canvas,pose,dispose(){

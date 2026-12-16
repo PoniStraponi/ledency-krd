@@ -1,6 +1,30 @@
 /* Раскадровка секций. У всех анимаций общая пауза с обложкой. */
 'use strict';
 window.initChapters = function ({$, $$}) {
+  // Несколько событий мыши между двумя кадрами дают одну конечную
+  // координату. Читаем геометрию перед обновлением анимаций GSAP.
+  function followPointer(node,apply,allowTouch){
+    let latest=null;
+    function flush(){
+      const event=latest;
+      latest=null;
+      apply(event);
+    }
+    function queue(event){
+      if(event.pointerType==='touch'&&!allowTouch?.())return;
+      const scheduled=latest!==null;
+      latest=event;
+      if(!scheduled)gsap.ticker.add(flush,true,true);
+    }
+    node.addEventListener('pointermove',queue,{passive:true});
+    node.addEventListener('pointerleave',queue);
+    return ()=>{
+      node.removeEventListener('pointermove',queue);
+      node.removeEventListener('pointerleave',queue);
+      gsap.ticker.remove(flush);
+      latest=null;
+    };
+  }
 
   const enrolled = $$('.about,.shelf-head,.bubbles,.menu,.ways-layout,.visit,footer');
   const about = $('.about');
@@ -103,20 +127,12 @@ window.initChapters = function ({$, $$}) {
     const spin=gsap.quickTo(tilt,'rotation',{duration:.98,ease:'power2.out'});
     const pitch=gsap.quickTo(tilt,'yPercent',{duration:.75,ease:'power2.out'});
     const layout=$('.menu-layout');
-    const track=e=>{
-      if(e.pointerType==='touch')return;
+    return followPointer($('.menu'),e=>{
+      if(e.type==='pointerleave'){spin(0);pitch(0);return}
       const r=layout.getBoundingClientRect();
       spin(18*((e.clientX-r.left)/r.width-.5));pitch(9*((e.clientY-r.top)/r.height-.5));
-    };
-    const reset=()=>{spin(0);pitch(0)};
-    const menu=$('.menu');
-    menu.addEventListener('pointermove',track,{passive:true});
-    menu.addEventListener('pointerleave',reset);
-    return ()=>{
-      menu.removeEventListener('pointermove',track);
-      menu.removeEventListener('pointerleave',reset);
-    };
+    });
   }
-  return {drink,shuffle,reveal};
+  return {drink,shuffle,reveal,followPointer};
 };
 

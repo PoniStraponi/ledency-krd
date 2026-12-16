@@ -61,11 +61,11 @@
 }
 /* В WebKit смена filter на фото прорывала круглую рамку во время параллакса.
    Освещение меняется на отдельном круглом слое поверх самой фотографии. */
-#about .collage :is(.interior,.glimpse)::after {
-  content:""; position:absolute; inset:0; pointer-events:none; border-radius:50%;
-  background-color:transparent; transition:background-color .76s var(--ease)
+#about .collage .shade {
+  position:absolute; inset:0; pointer-events:none; border-radius:50%;
+  background:rgb(17 8 4); opacity:0; transition:opacity .76s var(--ease)
 }
-#about.dim .collage :is(.interior,.glimpse)::after { background-color:rgb(17 8 4 / 39%) }
+#about.dim .collage .shade { opacity:.39 }
 #about .collage :is(.interior,.glimpse)::before {
   content:""; position:absolute; pointer-events:none; z-index:1;
   /* Полный градиент умещается в слое даже у края фотографии. */
